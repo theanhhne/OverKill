@@ -23,6 +23,19 @@ public class CollectableSpawner : MonoBehaviour
     [SerializeField]
     private float _rescueSpawnRadius = 2.5f;
 
+    [Header("Spawn Safety")]
+    [Tooltip("Bán kính trống cần có (không dính tường/cây/đá) quanh vật phẩm.")]
+    [SerializeField]
+    private float _pickupClearRadius = 0.5f;
+
+    [Tooltip("Bước tăng bán kính khi tìm chỗ trống gần đó.")]
+    [SerializeField]
+    private float _searchStep = 0.5f;
+
+    [Tooltip("Tìm chỗ trống tối đa cách vị trí gốc bấy nhiêu đơn vị.")]
+    [SerializeField]
+    private float _maxSearchRadius = 3f;
+
     private PlayerShoot _playerShoot;
     private Coroutine _rescueCoroutine;
 
@@ -176,11 +189,34 @@ public class CollectableSpawner : MonoBehaviour
         }
     }
 
+    private bool TryGetFreePosition(Vector2 desired, out Vector2 free)
+    {
+        if (SpawnPointResolver.TryResolve(desired, _pickupClearRadius, _searchStep, _maxSearchRadius, out free))
+        {
+            return true;
+        }
+
+        // Dự phòng: tìm quanh người chơi (người chơi đang đứng ở chỗ đi được).
+        if (_playerShoot != null &&
+            SpawnPointResolver.TryResolve(_playerShoot.transform.position, _pickupClearRadius, _searchStep, _maxSearchRadius, out free))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
     private void SpawnAndNotify(GameObject prefab, Vector2 position)
     {
+        // Không spawn vật phẩm vào trong tường/cây/đá hoặc ngoài arena.
+        if (!TryGetFreePosition(position, out Vector2 freePosition))
+        {
+            return;
+        }
+
         GameObject spawnedObject = Instantiate(
             prefab,
-            position,
+            freePosition,
             Quaternion.identity
         );
 

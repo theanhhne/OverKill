@@ -19,6 +19,17 @@ public class EnemyCoinDrop : MonoBehaviour
     [SerializeField]
     private float _scatterRadius = 0.5f;
 
+    [Header("Spawn Safety")]
+    [Tooltip("Bán kính trống cần có quanh mỗi coin (không dính tường/cây/đá).")]
+    [SerializeField]
+    private float _clearRadius = 0.25f;
+
+    [SerializeField]
+    private float _searchStep = 0.4f;
+
+    [SerializeField]
+    private float _maxSearchRadius = 3f;
+
     private bool _hasDropped;
 
     public void DropCoins()
@@ -32,7 +43,14 @@ public class EnemyCoinDrop : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             Vector2 offset = count == 1 ? Vector2.zero : Random.insideUnitCircle * _scatterRadius;
-            Instantiate(_coinPrefab, (Vector2)transform.position + offset, Quaternion.identity);
+            Vector2 desired = (Vector2)transform.position + offset;
+
+            if (!SpawnPointResolver.TryResolve(desired, _clearRadius, _searchStep, _maxSearchRadius, out Vector2 spawnPos))
+            {
+                continue;
+            }
+
+            Instantiate(_coinPrefab, spawnPos, Quaternion.identity);
         }
     }
 }

@@ -289,7 +289,9 @@ public class AirdropManager : MonoBehaviour
         DestroyMarker();
 
         // Súng hiện ra tại chỗ hộp
-        GameObject weaponGo = Instantiate(weaponPrefab, new Vector3(target.x, target.y, 0f), Quaternion.identity);
+        Vector2 weaponPos = target;
+        SpawnPointResolver.TryResolve(target, _clearRadius, 0.4f, 2.5f, out weaponPos);
+        GameObject weaponGo = Instantiate(weaponPrefab, new Vector3(weaponPos.x, weaponPos.y, 0f), Quaternion.identity);
         _trackedWeapon = weaponGo;
         _indicator = IndicatorState.WaitingPickup;
         _indicatorHideAt = Time.time + _indicatorAfterLanding;
@@ -356,8 +358,6 @@ public class AirdropManager : MonoBehaviour
         Transform player = FindPlayer();
         if (player == null) return false;
 
-        int wallMask = LayerMask.GetMask("Wall");
-
         for (int i = 0; i < 30; i++)
         {
             Vector2 d = Random.insideUnitCircle;
@@ -378,7 +378,7 @@ public class AirdropManager : MonoBehaviour
             // Bị ép sát người chơi quá thì bỏ
             if (Vector2.Distance(pos, player.position) < _minDistanceFromPlayer * 0.6f) continue;
 
-            if (wallMask != 0 && Physics2D.OverlapCircle(pos, _clearRadius, wallMask) != null) continue;
+            if (SpawnPointResolver.IsBlocked(pos, _clearRadius)) continue;
 
             target = pos;
             return true;
