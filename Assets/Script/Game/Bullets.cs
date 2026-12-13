@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,6 +12,28 @@ public class Bullet : MonoBehaviour
     private Camera _camera;
     private int _wallLayer;
 
+    // Cấu hình từ WeaponData. Không gọi Setup() => hành vi cũ (10 dame).
+    private WeaponData _weapon;
+    private int _pierceLeft;
+    private float _trailTimer;
+    private readonly HashSet<Collider2D> _alreadyHit = new HashSet<Collider2D>();
+
+    private float BaseDamage => _weapon != null ? _weapon.damage : 10f;
+    private float Knockback => _weapon != null ? _weapon.knockback : _knockbackStrength;
+
+    public void Setup(WeaponData weapon)
+    {
+        _weapon = weapon;
+        if (weapon == null) return;
+
+        _pierceLeft = weapon.pierceCount;
+
+        SpriteRenderer sr = GetComponentInChildren<SpriteRenderer>();
+        if (sr != null) sr.color = weapon.color;
+
+        if (weapon.bulletLifetime > 0f) Destroy(gameObject, weapon.bulletLifetime);
+    }
+
     private void Awake()
     {
         _camera = Camera.main;
@@ -26,6 +47,16 @@ public class Bullet : MonoBehaviour
     private void Update()
     {
         DestroyWhenOffScreen();
+
+        if (_weapon != null && _weapon.trail)
+        {
+            _trailTimer += Time.deltaTime;
+            if (_trailTimer >= 0.04f)
+            {
+                _trailTimer = 0f;
+                WeaponVFX.Burst(transform.position, _weapon.color, 1, 0.5f, 0.3f, 0.14f);
+            }
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -33,29 +64,68 @@ public class Bullet : MonoBehaviour
         // Đạn chạm tường/bụi (layer Wall) thì biến mất.
         if (collision.gameObject.layer == _wallLayer)
         {
-            if (_hitEffectPrefab != null)
-            {
-                Instantiate(_hitEffectPrefab, transform.position, Quaternion.identity);
-            }
-
-            Destroy(gameObject);
+            if (_weapon != null && _weapon.explosionRadius > 0f) Explode();
+            else { SpawnHitEffect(); Destroy(gameObject); }
             return;
         }
 
         EnemyMovement enemyMovement = collision.GetComponent<EnemyMovement>();
-        if (enemyMovement != null)
+        if (enemyMovement == null) return;
+        if (!_alreadyHit.Add(collision)) return; // đạn xuyên không đánh 1 kẻ địch 2 lần
+
+        if (_weapon != null && _weapon.explosionRadius > 0f)
         {
-            enemyMovement.ApplyKnockback(transform.up, _knockbackStrength);
-            HealthController healthController = collision.GetComponent<HealthController>();
-            healthController.TakeDamage(10 + PlayerStats.DamageBonus);
-
-            if (_hitEffectPrefab != null)
-            {
-                Instantiate(_hitEffectPrefab, transform.position, Quaternion.identity);
-            }
-
-            Destroy(gameObject);
+            Explode();
+            return;
         }
+
+        Hit(collision, enemyMovement, transform.up);
+        SpawnHitEffect();
+
+        if (_pierceLeft-- <= 0) Destroy(gameObject);
+    }
+
+    private void Explode()
+    {
+        Collider2D[] cols = Physics2D.OverlapCircleAll(transform.position, _weapon.explosionRadius);
+        foreach (Collider2D c in cols)
+        {
+            EnemyMovement em = c.GetComponent<EnemyMovement>();
+            if (em == null) continue;
+            Vector2 dir = ((Vector2)c.transform.position - (Vector2)transform.position).normalized;
+            Hit(c, em, dir);
+        }
+
+        WeaponVFX.Ring(transform.position, _weapon.color, _weapon.explosionRadius, 0.35f);
+        WeaponVFX.Burst(transform.position, _weapon.color, 14, 6f, 0.4f, 0.18f);
+        WeaponVFX.Shake(_weapon.shakeDuration, _weapon.shakeMagnitude);
+
+        SpawnHitEffect();
+        Destroy(gameObject);
+    }
+
+    private void Hit(Collider2D target, EnemyMovement enemyMovement, Vector2 knockDir)
+    {
+        enemyMovement.ApplyKnockback(knockDir, Knockback);
+
+        HealthController health = target.GetComponent<HealthController>();
+        if (health != null)
+            health.TakeDamage(BaseDamage + PlayerStats.DamageBonus * WeaponData.UpgradeScale(_weapon));
+
+        if (_weapon != null && _weapon.hitSparks && _weapon.explosionRadius <= 0f)
+            WeaponVFX.Burst(transform.position, _weapon.color, 3, 3f, 0.2f, 0.1f, -knockDir, 90f);
+
+        if (_weapon != null && _weapon.dotDamagePerSecond > 0f)
+        {
+            DamageOverTime.Apply(target.gameObject, _weapon.dotDamagePerSecond,
+                _weapon.dotDuration, _weapon.dotTickInterval, _weapon.color);
+        }
+    }
+
+    private void SpawnHitEffect()
+    {
+        if (_hitEffectPrefab != null)
+            Instantiate(_hitEffectPrefab, transform.position, Quaternion.identity);
     }
 
     private void DestroyWhenOffScreen()
@@ -67,7 +137,6 @@ public class Bullet : MonoBehaviour
             screenPosition.y < 0 ||
             screenPosition.y > _camera.pixelHeight)
         {
-
             Destroy(gameObject);
         }
     }

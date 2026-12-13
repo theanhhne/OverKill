@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8798cb2f1e4fe745b8031afce0e7ec3, type: 3}
+  m_Name: Railgun
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  displayName: Railgun
+  color: {r: 0.8, g: 0.5, b: 1, a: 1}
+  pickupIcon: {fileID: 21300000, guid: eb5eb29ca9007fb43939bf819de7bebb, type: 3}
+  gunSprite: {fileID: 0}
+  shootEvent:
+    Guid:
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
+  fireMode: 1
+  damage: 40
+  timeBetweenShots: 1.1
+  ammoPerShot: 4
+  duration: 20
+  bulletPrefab: {fileID: 0}
+  pellets: 1
+  spreadAngle: 0
+  jitterAngle: 0
+  bulletSpeed: 12
+  bulletLifetime: 0
+  pierceCount: 99
+  knockback: 6
+  explosionRadius: 0
+  beamRange: 20
+  beamWidth: 0.08
+  beamLinger: 0.15
+  shakeDuration: 0.15
+  shakeMagnitude: 0.2
+  hitSparks: 1
+  trail: 0
+  dotDamagePerSecond: 0
+  dotDuration: 0
+  dotTickInterval: 0.5

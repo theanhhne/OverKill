@@ -1,5 +1,4 @@
-using System.Collections;
-using System.Collections.Generic;
+using System;
 using FMODUnity;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -35,11 +34,48 @@ public class PlayerShoot : MonoBehaviour
     [SerializeField] private int _ammoPerShot = 1;
     private int _currentAmmo;
 
+    [Header("Pistol")]
+    [Tooltip("Cầm pistol thì tự hồi 1 đạn sau mỗi N giây (khi không bắn)")]
+    [SerializeField] private float _pistolRegenInterval = 1.2f;
+    [Tooltip("Pistol chỉ tự hồi đạn tới mức này (0.25 = 25% kho đạn)")]
+    [SerializeField] [Range(0f, 1f)] private float _pistolRegenCap = 0.25f;
+    private float _regenTimer;
+
+    [Header("Weapons")]
+    [Tooltip("Tuỳ chọn: SpriteRenderer của khẩu súng, để đổi sprite khi nhặt súng")]
+    [SerializeField] private SpriteRenderer _gunRenderer;
+    [Tooltip("Tuỳ chọn: LineRenderer cho tia. Trống = tự tạo lúc chạy")]
+    [SerializeField] private LineRenderer _beamLine;
+
+    private WeaponData _weapon;           // null = súng mặc định (pistol)
+    private float _weaponEndTime = float.PositiveInfinity;
+    private float _beamHideTime;
+    private LineRenderer _beamGlow;
+    private Sprite _defaultGunSprite;
+    private int _wallLayer;
+
     public int CurrentAmmo => _currentAmmo;
     public int MaxAmmo => _maxAmmo;
-    public bool HasAmmo => _currentAmmo >= _ammoPerShot;
+    public WeaponData CurrentWeapon => _weapon;
+    public float WeaponTimeLeft =>
+        _weapon != null && !float.IsPositiveInfinity(_weaponEndTime)
+            ? Mathf.Max(0f, _weaponEndTime - Time.time) : 0f;
 
-    public event System.Action<int, int> OnAmmoChanged;
+    private int AmmoCost => _weapon != null ? _weapon.ammoPerShot : _ammoPerShot;
+    public bool HasAmmo => _currentAmmo >= AmmoCost;
+
+    // Fire rate nâng cấp áp dụng cho mọi loại súng
+    private float CurrentInterval
+    {
+        get
+        {
+            float baseInterval = _weapon != null ? _weapon.timeBetweenShots : _timeBetweenShots;
+            return 1f / (1f / baseInterval + PlayerStats.FireRateBonus * WeaponData.UpgradeScale(_weapon));
+        }
+    }
+
+    public event Action<int, int> OnAmmoChanged;
+    public event Action<WeaponData> OnWeaponChanged;
 
     [Header("FMOD SFX")]
     [SerializeField] private EventReference shootEvent;   // event:/SFX/GunShot (pitch ngẫu nhiên cài trong FMOD)
@@ -50,10 +86,11 @@ public class PlayerShoot : MonoBehaviour
         _maxAmmo += PlayerStats.AmmoBonus;
         _startingAmmo += PlayerStats.AmmoBonus;
 
-        float baseRate = 1f / _timeBetweenShots;
-        _timeBetweenShots = 1f / (baseRate + PlayerStats.FireRateBonus);
-
         _currentAmmo = _startingAmmo;
+        _wallLayer = LayerMask.NameToLayer("Wall");
+
+        if (_gunRenderer != null) _defaultGunSprite = _gunRenderer.sprite;
+
         OnAmmoChanged?.Invoke(_currentAmmo, _maxAmmo);
     }
 
@@ -63,8 +100,14 @@ public class PlayerShoot : MonoBehaviour
         OnAmmoChanged?.Invoke(_currentAmmo, _maxAmmo);
     }
 
-    void Update()
+    private void Update()
     {
+        // Hết thời gian súng đặc biệt -> về súng mặc định
+        if (_weapon != null && Time.time >= _weaponEndTime) EquipWeapon(null);
+
+        UpdateBeamVisual();
+        UpdatePistolRegen();
+
         if (_fireContinuously || _fireSingle)
         {
             if (!HasAmmo)
@@ -76,18 +119,64 @@ public class PlayerShoot : MonoBehaviour
 
             float timeSinceLastFire = Time.time - _lastFireTime;
 
-            if (timeSinceLastFire >= _timeBetweenShots)
+            if (timeSinceLastFire >= CurrentInterval)
             {
-                _currentAmmo = Mathf.Max(0, _currentAmmo - _ammoPerShot);
-                OnAmmoChanged?.Invoke(_currentAmmo, _maxAmmo);
+                if (AmmoCost > 0)
+                {
+                    _currentAmmo = Mathf.Max(0, _currentAmmo - AmmoCost);
+                    OnAmmoChanged?.Invoke(_currentAmmo, _maxAmmo);
+                }
 
-                FireBullet();
+                Fire();
 
                 _lastFireTime = Time.time;
                 _fireSingle = false;
             }
         }
     }
+
+    // Pistol là súng chờ: không bao giờ kẹt hẳn, nhưng chỉ hồi tới ngưỡng thấp
+    private void UpdatePistolRegen()
+    {
+        if (_weapon != null || _fireContinuously || _pistolRegenInterval <= 0f) return;
+
+        int cap = Mathf.RoundToInt(_maxAmmo * _pistolRegenCap);
+        if (_currentAmmo >= cap) { _regenTimer = 0f; return; }
+
+        _regenTimer += Time.deltaTime;
+        if (_regenTimer >= _pistolRegenInterval)
+        {
+            _regenTimer = 0f;
+            AddAmmo(1);
+        }
+    }
+
+    // ---------- Weapon ----------
+
+    /// Đổi súng. weapon = null => về súng mặc định.
+    public void EquipWeapon(WeaponData weapon, int bonusAmmo = 0)
+    {
+        _weapon = weapon;
+        _weaponEndTime = (weapon != null && weapon.duration > 0f)
+            ? Time.time + weapon.duration
+            : float.PositiveInfinity;
+
+        if (_gunRenderer != null)
+            _gunRenderer.sprite = (weapon != null && weapon.gunSprite != null)
+                ? weapon.gunSprite : _defaultGunSprite;
+
+        if (_beamLine != null) _beamLine.enabled = false;
+        if (_beamGlow != null) _beamGlow.enabled = false;
+
+        if (weapon != null)
+            WeaponVFX.Ring(transform.position, weapon.color, 1.2f, 0.35f);
+
+        if (bonusAmmo > 0) AddAmmo(bonusAmmo);
+
+        OnWeaponChanged?.Invoke(_weapon);
+    }
+
+    // ---------- Ammo ----------
 
     public int AddAmmo(int amount)
     {
@@ -116,51 +205,174 @@ public class PlayerShoot : MonoBehaviour
         _bulletCount = Mathf.Min(_bulletCount + amount, _maxBulletCount);
     }
 
-
     public void IncreaseMaxBullets(int amount)
     {
         _maxBulletCount += amount;
     }
 
+    // ---------- Firing ----------
 
-   
-    private void FireBullet()
+    private void Fire()
     {
-        // Tiếng súng (FMOD) - pitch ngẫu nhiên đã đặt trong event
-        if (!shootEvent.IsNull)
-            RuntimeManager.PlayOneShot(shootEvent, transform.position);
+        // Tiếng súng (FMOD)
+        EventReference sfx = (_weapon != null && !_weapon.shootEvent.IsNull) ? _weapon.shootEvent : shootEvent;
+        if (!sfx.IsNull)
+            RuntimeManager.PlayOneShot(sfx, transform.position);
 
-        // Kích hoạt hiệu ứng tia lửa nòng súng
         if (_muzzleFlash != null)
-        {
             _muzzleFlash.Play();
-        }
 
-        for (int i = 0; i < _bulletCount; i++)
+        if (_weapon != null)
         {
-            float angleOffset =
-                (i - (_bulletCount - 1) / 2f) * _spreadAngle;
-
-            Quaternion rotation =
-                transform.rotation *
-                Quaternion.Euler(0f, 0f, angleOffset);
-
-            GameObject bullet = Instantiate(
-                _bulletPrefab,
-                _gunOffset.position,
-                rotation
-            );
-
-            Rigidbody2D rigidbody = bullet.GetComponent<Rigidbody2D>();
-
-            rigidbody.linearVelocity =
-                _bulletSpeed * (rotation * Vector3.up);
+            WeaponVFX.Burst(_gunOffset.position, _weapon.color, 3, 4f, 0.15f, 0.1f, transform.up, 50f);
+            WeaponVFX.Shake(_weapon.shakeDuration, _weapon.shakeMagnitude);
         }
+
+        if (_weapon != null && _weapon.fireMode == WeaponFireMode.Beam)
+            FireBeam();
+        else
+            FireProjectiles();
 
         // Báo tutorial khi nhân vật đã thực hiện bắn.
         TutorialManager.Instance?.NotifyShot();
     }
 
+    private void FireProjectiles()
+    {
+        // Pickup multi-shot vẫn cộng thêm viên cho mọi loại súng
+        int count = _weapon != null ? _weapon.pellets + (_bulletCount - 1) : _bulletCount;
+        float spread = _weapon != null ? _weapon.spreadAngle : _spreadAngle;
+        float jitter = _weapon != null ? _weapon.jitterAngle : 0f;
+        float speed = _weapon != null ? _weapon.bulletSpeed : _bulletSpeed;
+        GameObject prefab = (_weapon != null && _weapon.bulletPrefab != null)
+            ? _weapon.bulletPrefab : _bulletPrefab;
+
+        for (int i = 0; i < count; i++)
+        {
+            float angleOffset = (i - (count - 1) / 2f) * spread;
+            if (jitter > 0f) angleOffset += UnityEngine.Random.Range(-jitter, jitter);
+
+            Quaternion rotation = transform.rotation * Quaternion.Euler(0f, 0f, angleOffset);
+
+            GameObject bullet = Instantiate(prefab, _gunOffset.position, rotation);
+
+            Bullet bulletScript = bullet.GetComponent<Bullet>();
+            if (bulletScript != null) bulletScript.Setup(_weapon);
+
+            Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
+            rb.linearVelocity = speed * (rotation * Vector3.up);
+        }
+    }
+
+    private void FireBeam()
+    {
+        Vector2 origin = _gunOffset.position;
+        Vector2 dir = transform.up;
+        float endDistance = _weapon.beamRange;
+        int pierceLeft = _weapon.pierceCount;
+        float damage = _weapon.damage + PlayerStats.DamageBonus * WeaponData.UpgradeScale(_weapon);
+
+        RaycastHit2D[] hits = Physics2D.RaycastAll(origin, dir, _weapon.beamRange);
+        Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        foreach (RaycastHit2D hit in hits)
+        {
+            if (hit.collider == null) continue;
+
+            // Tia bị tường chặn
+            if (hit.collider.gameObject.layer == _wallLayer)
+            {
+                endDistance = hit.distance;
+                break;
+            }
+
+            EnemyMovement em = hit.collider.GetComponent<EnemyMovement>();
+            HealthController hp = hit.collider.GetComponent<HealthController>();
+            if (em == null || hp == null) continue;
+
+            em.ApplyKnockback(dir, _weapon.knockback);
+            hp.TakeDamage(damage);
+
+            if (_weapon.hitSparks)
+                WeaponVFX.Burst(hit.point, _weapon.color, 3, 3f, 0.2f, 0.1f, -dir, 90f);
+
+            if (_weapon.dotDamagePerSecond > 0f)
+                DamageOverTime.Apply(hit.collider.gameObject, _weapon.dotDamagePerSecond,
+                    _weapon.dotDuration, _weapon.dotTickInterval, _weapon.color);
+
+            if (pierceLeft-- <= 0)
+            {
+                endDistance = hit.distance;
+                break;
+            }
+        }
+
+        Vector2 end = origin + dir * endDistance;
+        DrawBeam(origin, end);
+
+        // Tia lửa ở điểm tia dừng lại (tường hoặc kẻ địch cuối)
+        if (_weapon.hitSparks && endDistance < _weapon.beamRange)
+            WeaponVFX.Burst(end, _weapon.color, 4, 3.5f, 0.2f, 0.1f, -dir, 120f);
+    }
+
+    private void DrawBeam(Vector2 from, Vector2 to)
+    {
+        if (_beamLine == null) _beamLine = MakeLine("BeamLine", 10);
+        if (_beamGlow == null) _beamGlow = MakeLine("BeamGlow", 9);
+
+        // Lõi sáng trắng-ngả màu súng, bên ngoài là quầng sáng màu súng trong mờ
+        Color core = Color.Lerp(_weapon.color, Color.white, 0.6f);
+        Color glow = new Color(_weapon.color.r, _weapon.color.g, _weapon.color.b, 0.35f);
+
+        SetLine(_beamLine, from, to, core, _weapon.beamWidth);
+        SetLine(_beamGlow, from, to, glow, _weapon.beamWidth * 3.5f);
+
+        _beamHideTime = Time.time + _weapon.beamLinger;
+    }
+
+    private static void SetLine(LineRenderer lr, Vector2 from, Vector2 to, Color color, float width)
+    {
+        lr.startWidth = lr.endWidth = width;
+        lr.startColor = lr.endColor = color;
+        lr.positionCount = 2;
+        lr.SetPosition(0, from);
+        lr.SetPosition(1, to);
+        lr.enabled = true;
+    }
+
+    // Tia thu nhỏ dần rồi tắt trong khoảng beamLinger
+    private void UpdateBeamVisual()
+    {
+        if (_beamLine == null || !_beamLine.enabled) return;
+
+        float remaining = _beamHideTime - Time.time;
+        if (remaining <= 0f)
+        {
+            _beamLine.enabled = false;
+            if (_beamGlow != null) _beamGlow.enabled = false;
+            return;
+        }
+
+        if (_weapon == null) return;
+        float t = Mathf.Clamp01(remaining / Mathf.Max(0.01f, _weapon.beamLinger));
+        _beamLine.startWidth = _beamLine.endWidth = _weapon.beamWidth * t;
+        if (_beamGlow != null)
+            _beamGlow.startWidth = _beamGlow.endWidth = _weapon.beamWidth * 3.5f * t;
+    }
+
+    private LineRenderer MakeLine(string name, int sortingOrder)
+    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        LineRenderer lr = go.AddComponent<LineRenderer>();
+        lr.useWorldSpace = true;
+        lr.material = new Material(Shader.Find("Sprites/Default"));
+        lr.sortingOrder = sortingOrder;
+        lr.enabled = false;
+        return lr;
+    }
+
+    // ---------- Input ----------
 
     private void OnAttack(InputValue inputValue)
     {
