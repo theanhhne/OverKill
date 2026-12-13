@@ -222,14 +222,21 @@ public class PlayerShoot : MonoBehaviour
         if (_muzzleFlash != null)
             _muzzleFlash.Play();
 
+        bool isRocket = _weapon != null && _weapon.fireMode == WeaponFireMode.Rocket;
+
         if (_weapon != null)
         {
             WeaponVFX.Burst(_gunOffset.position, _weapon.color, 3, 4f, 0.15f, 0.1f, transform.up, 50f);
-            WeaponVFX.Shake(_weapon.shakeDuration, _weapon.shakeMagnitude);
+
+            // Rocket rung mạnh khi NỔ, lúc bắn chỉ rung nhẹ
+            float shakeMul = isRocket ? 0.4f : 1f;
+            WeaponVFX.Shake(_weapon.shakeDuration * shakeMul, _weapon.shakeMagnitude * shakeMul);
         }
 
         if (_weapon != null && _weapon.fireMode == WeaponFireMode.Beam)
             FireBeam();
+        else if (isRocket)
+            FireRocket();
         else
             FireProjectiles();
 
@@ -262,6 +269,29 @@ public class PlayerShoot : MonoBehaviour
             Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
             rb.linearVelocity = speed * (rotation * Vector3.up);
         }
+    }
+
+    private void FireRocket()
+    {
+        // Pickup multi-shot vẫn cộng thêm quả cho rocket
+        int count = _weapon.pellets + (_bulletCount - 1);
+        float spread = Mathf.Max(_weapon.spreadAngle, count > 1 ? 8f : 0f);
+        float jitter = _weapon.jitterAngle;
+        Vector2 muzzle = _gunOffset.position;
+
+        for (int i = 0; i < count; i++)
+        {
+            float angleOffset = (i - (count - 1) / 2f) * spread;
+            if (jitter > 0f) angleOffset += UnityEngine.Random.Range(-jitter, jitter);
+
+            Quaternion rotation = transform.rotation * Quaternion.Euler(0f, 0f, angleOffset);
+            if (RocketProjectile.Spawn(_weapon, _weapon.bulletPrefab, muzzle, rotation) == null) return;
+        }
+
+        // Khói phụt ra ở nòng
+        Vector2 back = -(Vector2)transform.up;
+        WeaponVFX.Burst(muzzle, new Color(0.7f, 0.7f, 0.72f, 0.6f), 4, 1.5f, 0.6f, 0.4f, back, 70f);
+        WeaponVFX.Burst(muzzle, new Color(1f, 0.7f, 0.2f), 5, 5f, 0.2f, 0.12f, transform.up, 35f);
     }
 
     private void FireBeam()
@@ -310,6 +340,15 @@ public class PlayerShoot : MonoBehaviour
         Vector2 end = origin + dir * endDistance;
         DrawBeam(origin, end);
 
+        if (_weapon.heavyBeam)
+        {
+            // Vòng sáng + tia lửa ở nòng, tia lửa rải dọc đường bắn
+            WeaponVFX.Ring(origin, _weapon.color, 0.9f, 0.25f);
+            WeaponVFX.Burst(origin, Color.white, 6, 6f, 0.2f, 0.12f, dir, 40f);
+            for (float d = 1f; d < endDistance; d += 1.5f)
+                WeaponVFX.Burst(origin + dir * d, _weapon.color, 1, 2f, 0.35f, 0.1f);
+        }
+
         // Tia lửa ở điểm tia dừng lại (tường hoặc kẻ địch cuối)
         if (_weapon.hitSparks && endDistance < _weapon.beamRange)
             WeaponVFX.Burst(end, _weapon.color, 4, 3.5f, 0.2f, 0.1f, -dir, 120f);
@@ -317,12 +356,12 @@ public class PlayerShoot : MonoBehaviour
 
     private void DrawBeam(Vector2 from, Vector2 to)
     {
-        if (_beamLine == null) _beamLine = MakeLine("BeamLine", 10);
-        if (_beamGlow == null) _beamGlow = MakeLine("BeamGlow", 9);
+        if (_beamLine == null) _beamLine = MakeLine("BeamLine", 15);
+        if (_beamGlow == null) _beamGlow = MakeLine("BeamGlow", 14);
 
         // Lõi sáng trắng-ngả màu súng, bên ngoài là quầng sáng màu súng trong mờ
-        Color core = Color.Lerp(_weapon.color, Color.white, 0.6f);
-        Color glow = new Color(_weapon.color.r, _weapon.color.g, _weapon.color.b, 0.35f);
+        Color core = Color.Lerp(_weapon.color, Color.white, _weapon.heavyBeam ? 0.85f : 0.6f);
+        Color glow = new Color(_weapon.color.r, _weapon.color.g, _weapon.color.b, _weapon.heavyBeam ? 0.55f : 0.35f);
 
         SetLine(_beamLine, from, to, core, _weapon.beamWidth);
         SetLine(_beamGlow, from, to, glow, _weapon.beamWidth * 3.5f);
@@ -366,8 +405,11 @@ public class PlayerShoot : MonoBehaviour
         go.transform.SetParent(transform, false);
         LineRenderer lr = go.AddComponent<LineRenderer>();
         lr.useWorldSpace = true;
-        lr.material = new Material(Shader.Find("Sprites/Default"));
+        lr.material = WeaponVFX.LineMaterial;
+        // Phải trên layer Background (tilemap), nếu để Default thì tia bị map che mất
+        lr.sortingLayerName = WeaponVFX.SortingLayer;
         lr.sortingOrder = sortingOrder;
+        lr.numCapVertices = 4;
         lr.enabled = false;
         return lr;
     }

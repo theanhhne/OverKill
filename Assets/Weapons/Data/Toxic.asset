@@ -29,6 +29,7 @@ MonoBehaviour:
   ammoPerShot: 2
   duration: 20
   bulletPrefab: {fileID: 0}
+  hitEffectPrefab: {fileID: 7162050303971638220, guid: 74de49b057a04d37a5085d8795946ff0, type: 3}
   pellets: 1
   spreadAngle: 0
   jitterAngle: 0

@@ -45,17 +45,19 @@ public static class CreateWeaponPresets
             w.jitterAngle = 12f; w.bulletSpeed = 7f; w.bulletLifetime = 0.45f; w.pierceCount = 99; w.knockback = 0.3f;
             w.hitSparks = false; w.trail = true;
             w.dotDamagePerSecond = 6f; w.dotDuration = 3f; w.dotTickInterval = 0.5f;
+            w.hitEffectPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefaps/Hit_Fire.prefab");
         });
         Make("Rocket", 15, "red/rocket _launcher_red.png", w => {
-            w.color = new Color(1f, 0.3f, 0.3f);
+            w.fireMode = WeaponFireMode.Rocket; w.color = new Color(1f, 0.3f, 0.3f);
+            w.bulletPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefaps/Rocket Projectile.prefab");
             w.damage = 25f; w.timeBetweenShots = 1.0f; w.ammoPerShot = 5; w.duration = 20f;
-            w.bulletSpeed = 8f; w.explosionRadius = 1.8f; w.knockback = 6f;
-            w.trail = true; w.shakeDuration = 0.2f; w.shakeMagnitude = 0.25f;
+            w.bulletSpeed = 9f; w.explosionRadius = 2f; w.rocketSize = 1f; w.knockback = 6f;
+            w.shakeDuration = 0.2f; w.shakeMagnitude = 0.25f;
         });
         Make("Railgun", 12, "purple/laser_purple.png", w => {
             w.fireMode = WeaponFireMode.Beam; w.color = new Color(0.8f, 0.5f, 1f);
             w.damage = 40f; w.timeBetweenShots = 1.1f; w.ammoPerShot = 4; w.duration = 20f;
-            w.beamRange = 20f; w.beamWidth = 0.08f; w.beamLinger = 0.15f; w.pierceCount = 99; w.knockback = 6f;
+            w.beamRange = 20f; w.beamWidth = 0.16f; w.beamLinger = 0.3f; w.heavyBeam = true; w.pierceCount = 99; w.knockback = 6f;
             w.shakeDuration = 0.15f; w.shakeMagnitude = 0.2f;
         });
         Make("Toxic", 20, "green/blaster_green.png", w => {
@@ -63,6 +65,7 @@ public static class CreateWeaponPresets
             w.damage = 6f; w.timeBetweenShots = 0.4f; w.ammoPerShot = 2; w.duration = 20f;
             w.bulletSpeed = 9f; w.knockback = 1f; w.trail = true;
             w.dotDamagePerSecond = 8f; w.dotDuration = 4f; w.dotTickInterval = 0.5f;
+            w.hitEffectPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefaps/Hit_Toxic.prefab");
         });
 
         AssetDatabase.SaveAssets();

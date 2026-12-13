@@ -38,8 +38,9 @@ MonoBehaviour:
   knockback: 6
   explosionRadius: 0
   beamRange: 20
-  beamWidth: 0.08
-  beamLinger: 0.15
+  beamWidth: 0.16
+  beamLinger: 0.3
+  heavyBeam: 1
   shakeDuration: 0.15
   shakeMagnitude: 0.2
   hitSparks: 1

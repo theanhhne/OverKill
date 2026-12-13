@@ -19,6 +19,7 @@ public class VFXParticle : MonoBehaviour
         _sr = gameObject.AddComponent<SpriteRenderer>();
         _sr.sprite = WeaponVFX.DotSprite;
         _sr.color = color;
+        _sr.sortingLayerName = WeaponVFX.SortingLayer;
         _sr.sortingOrder = 20;
         transform.localScale = Vector3.one * size;
     }

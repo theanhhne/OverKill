@@ -16,6 +16,7 @@ public class VFXRing : MonoBehaviour
         _sr = gameObject.AddComponent<SpriteRenderer>();
         _sr.sprite = WeaponVFX.RingSprite;
         _sr.color = color;
+        _sr.sortingLayerName = WeaponVFX.SortingLayer;
         _sr.sortingOrder = 19;
         transform.localScale = Vector3.one * 0.1f;
     }

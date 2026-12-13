@@ -1,11 +1,16 @@
 using UnityEngine;
 
-/// Hiệu ứng procedural cho hệ thống súng: tia lửa, vòng sóng, rung camera.
-/// Không cần sprite hay prefab nào, sprite chấm/vòng được tạo bằng code.
+/// Hiệu ứng chung cho hệ thống súng: tia lửa, vòng sóng, rung camera.
+/// (Đạn rocket + vụ nổ rocket dùng prefab riêng: Rocket Projectile / Rocket Explosion.)
 public static class WeaponVFX
 {
+    /// Sorting layer của mọi VFX súng. PHẢI nằm trên layer "Background" (tilemap),
+    /// nếu để "Default" thì tia/hạt bị map vẽ đè lên và không thấy gì.
+    public const string SortingLayer = "Enemy";
+
     private static Sprite _dot;
     private static Sprite _ring;
+    private static Material _lineMaterial;
 
     public static Sprite DotSprite
     {
@@ -15,6 +20,22 @@ public static class WeaponVFX
     public static Sprite RingSprite
     {
         get { if (_ring == null) _ring = MakeSprite(64, 0.85f); return _ring; }
+    }
+
+    /// Material dùng chung cho LineRenderer (tia), có fallback nếu Shader.Find thất bại.
+    public static Material LineMaterial
+    {
+        get
+        {
+            if (_lineMaterial == null)
+            {
+                Shader s = Shader.Find("Sprites/Default");
+                if (s == null) s = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+                if (s == null) s = Shader.Find("Hidden/Internal-Colored");
+                _lineMaterial = new Material(s);
+            }
+            return _lineMaterial;
+        }
     }
 
     /// Chùm tia lửa. dir = zero => toả đều mọi hướng, ngược lại phun theo dir trong góc cone.
@@ -54,6 +75,7 @@ public static class WeaponVFX
     {
         Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
         tex.filterMode = FilterMode.Bilinear;
+        tex.wrapMode = TextureWrapMode.Clamp;
         float r = size / 2f;
 
         for (int y = 0; y < size; y++)
@@ -70,4 +92,5 @@ public static class WeaponVFX
         tex.Apply();
         return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size); // 1 unit = đường kính
     }
+
 }

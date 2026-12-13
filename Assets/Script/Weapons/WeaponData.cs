@@ -4,7 +4,8 @@ using UnityEngine;
 public enum WeaponFireMode
 {
     Projectile, // bắn đạn (Bullet prefab)
-    Beam        // tia hitscan (laser, railgun) - trúng ngay lập tức
+    Beam,       // tia hitscan (laser, railgun) - trúng ngay lập tức
+    Rocket      // đạn rocket riêng (RocketProjectile): to, có khói, nổ lan theo explosionRadius
 }
 
 /// Dữ liệu 1 loại súng. Tạo bằng: Create > OverKill > Weapon Data
@@ -37,6 +38,8 @@ public class WeaponData : ScriptableObject
 
     [Header("Projectile")]
     public GameObject bulletPrefab;            // để trống = dùng Bullet prefab của PlayerShoot
+    [Tooltip("Hiệu ứng khi đạn trúng địch / tường. Trống = dùng HItSpark mặc định, tự nhuộm theo màu súng")]
+    public GameObject hitEffectPrefab;
     public int pellets = 1;                    // số viên mỗi lần bắn (shotgun > 1)
     public float spreadAngle = 0f;             // góc giữa các viên (xòe quạt)
     public float jitterAngle = 0f;             // lệch ngẫu nhiên +- độ (SMG, lửa)
@@ -48,11 +51,15 @@ public class WeaponData : ScriptableObject
     public float knockback = 3f;
     [Tooltip("> 0: nổ lan khi chạm (rocket)")]
     public float explosionRadius = 0f;
+    [Tooltip("Kích thước quả rocket (1 = mặc định ~0.45 x 0.8 unit). Chỉ dùng cho FireMode = Rocket")]
+    public float rocketSize = 1f;
 
     [Header("Beam")]
     public float beamRange = 12f;
     public float beamWidth = 0.12f;
     public float beamLinger = 0.06f;           // tia hiện bao lâu sau mỗi lần bắn
+    [Tooltip("Tia nặng (railgun): lõi trắng, vòng sáng ở nòng, tia lửa dọc đường bắn")]
+    public bool heavyBeam = false;
 
     [Header("Effects")]
     public float shakeDuration = 0f;           // rung camera mỗi lần bắn / nổ

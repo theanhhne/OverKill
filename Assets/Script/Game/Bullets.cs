@@ -124,8 +124,24 @@ public class Bullet : MonoBehaviour
 
     private void SpawnHitEffect()
     {
-        if (_hitEffectPrefab != null)
-            Instantiate(_hitEffectPrefab, transform.position, Quaternion.identity);
+        // Súng có hiệu ứng riêng (độc = xanh, lửa = đỏ cam...) thì dùng nó.
+        bool custom = _weapon != null && _weapon.hitEffectPrefab != null;
+        GameObject prefab = custom ? _weapon.hitEffectPrefab : _hitEffectPrefab;
+        if (prefab == null) return;
+
+        GameObject fx = Instantiate(prefab, transform.position, Quaternion.identity);
+
+        // Hiệu ứng mặc định (HItSpark màu cam): nhuộm theo màu súng để không bị cam hết
+        if (!custom && _weapon != null)
+        {
+            foreach (ParticleSystem ps in fx.GetComponentsInChildren<ParticleSystem>())
+            {
+                ParticleSystem.MainModule main = ps.main;
+                main.startColor = _weapon.color;
+            }
+        }
+
+        Destroy(fx, 2f); // chắc chắn dọn dẹp, không để rác tích tụ trong scene
     }
 
     private void DestroyWhenOffScreen()

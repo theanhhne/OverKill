@@ -23,27 +23,28 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
-  fireMode: 0
+  fireMode: 2
   damage: 25
   timeBetweenShots: 1
   ammoPerShot: 5
   duration: 20
-  bulletPrefab: {fileID: 0}
+  bulletPrefab: {fileID: 1100000001, guid: bdee60bd8dd14e6ea8c5a382207e4af8, type: 3}
   pellets: 1
   spreadAngle: 0
   jitterAngle: 0
-  bulletSpeed: 8
+  bulletSpeed: 9
   bulletLifetime: 0
   pierceCount: 0
   knockback: 6
-  explosionRadius: 1.8
+  explosionRadius: 2
+  rocketSize: 1
   beamRange: 12
   beamWidth: 0.12
   beamLinger: 0.06
   shakeDuration: 0.2
   shakeMagnitude: 0.25
   hitSparks: 1
-  trail: 1
+  trail: 0
   dotDamagePerSecond: 0
   dotDuration: 0
   dotTickInterval: 0.5
