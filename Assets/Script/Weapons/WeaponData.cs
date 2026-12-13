@@ -26,6 +26,7 @@ public class WeaponData : ScriptableObject
     public Sprite pickupIcon;                  // hình vật phẩm nằm trên sàn. Trống = chấm tròn màu súng
     public Sprite gunSprite;                   // để trống = giữ sprite súng mặc định
     public EventReference shootEvent;          // để trống = dùng tiếng súng mặc định
+    public EventReference explosionEvent;      // tiếng nổ khi rocket chạm (chỉ dùng cho FireMode = Rocket). Trống = không phát
 
     [Header("Fire")]
     public WeaponFireMode fireMode = WeaponFireMode.Projectile;

@@ -18,6 +18,13 @@ MonoBehaviour:
   gunSprite: {fileID: 0}
   shootEvent:
     Guid:
+      Data1: 424345791
+      Data2: 1198458876
+      Data3: -2100516181
+      Data4: -1715057412
+    Path: event:/Weapons/weapon_toxic
+  explosionEvent:
+    Guid:
       Data1: 0
       Data2: 0
       Data3: 0
@@ -38,9 +45,11 @@ MonoBehaviour:
   pierceCount: 0
   knockback: 1
   explosionRadius: 0
+  rocketSize: 1
   beamRange: 12
   beamWidth: 0.12
   beamLinger: 0.06
+  heavyBeam: 0
   shakeDuration: 0
   shakeMagnitude: 0
   hitSparks: 1

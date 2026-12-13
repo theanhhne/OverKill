@@ -18,6 +18,13 @@ MonoBehaviour:
   gunSprite: {fileID: 0}
   shootEvent:
     Guid:
+      Data1: 1554529153
+      Data2: 1314227155
+      Data3: 2139669378
+      Data4: -501926000
+    Path: event:/Weapons/weapon_flamethrower
+  explosionEvent:
+    Guid:
       Data1: 0
       Data2: 0
       Data3: 0
@@ -38,9 +45,11 @@ MonoBehaviour:
   pierceCount: 99
   knockback: 0.3
   explosionRadius: 0
+  rocketSize: 1
   beamRange: 12
   beamWidth: 0.12
   beamLinger: 0.06
+  heavyBeam: 0
   shakeDuration: 0
   shakeMagnitude: 0
   hitSparks: 0

@@ -18,17 +18,25 @@ MonoBehaviour:
   gunSprite: {fileID: 0}
   shootEvent:
     Guid:
-      Data1: 0
-      Data2: 0
-      Data3: 0
-      Data4: 0
-    Path: 
+      Data1: -1825647303
+      Data2: 1340972724
+      Data3: -1362668105
+      Data4: 739222250
+    Path: event:/Weapons/weapon_rocket
+  explosionEvent:
+    Guid:
+      Data1: -202285233
+      Data2: 1146219841
+      Data3: 1392376974
+      Data4: 1595183857
+    Path: event:/Weapons/weapon_rocket_explosion
   fireMode: 2
   damage: 25
   timeBetweenShots: 1
   ammoPerShot: 5
   duration: 20
   bulletPrefab: {fileID: 1100000001, guid: bdee60bd8dd14e6ea8c5a382207e4af8, type: 3}
+  hitEffectPrefab: {fileID: 0}
   pellets: 1
   spreadAngle: 0
   jitterAngle: 0
@@ -41,6 +49,7 @@ MonoBehaviour:
   beamRange: 12
   beamWidth: 0.12
   beamLinger: 0.06
+  heavyBeam: 0
   shakeDuration: 0.2
   shakeMagnitude: 0.25
   hitSparks: 1

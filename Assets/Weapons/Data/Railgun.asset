@@ -18,6 +18,13 @@ MonoBehaviour:
   gunSprite: {fileID: 0}
   shootEvent:
     Guid:
+      Data1: 308450250
+      Data2: 1326662029
+      Data3: -371863915
+      Data4: 1110750219
+    Path: event:/Weapons/weapon_railgun
+  explosionEvent:
+    Guid:
       Data1: 0
       Data2: 0
       Data3: 0
@@ -29,6 +36,7 @@ MonoBehaviour:
   ammoPerShot: 4
   duration: 20
   bulletPrefab: {fileID: 0}
+  hitEffectPrefab: {fileID: 0}
   pellets: 1
   spreadAngle: 0
   jitterAngle: 0
@@ -37,6 +45,7 @@ MonoBehaviour:
   pierceCount: 99
   knockback: 6
   explosionRadius: 0
+  rocketSize: 1
   beamRange: 20
   beamWidth: 0.16
   beamLinger: 0.3

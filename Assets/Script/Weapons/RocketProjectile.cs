@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FMODUnity;
 using UnityEngine;
 
 /// Đạn rocket. Gắn vào prefab "Rocket Projectile" (Assets/Prefaps) - hình, collider, lửa phụt
@@ -172,6 +173,10 @@ public class RocketProjectile : MonoBehaviour
         WeaponVFX.Burst(center, new Color(1f, 0.75f, 0.25f), Mathf.Clamp(Mathf.RoundToInt(radius * 9f), 10, 28),
             radius * 4.5f, 0.55f, 0.16f);
         WeaponVFX.Shake(_weapon.shakeDuration, _weapon.shakeMagnitude);
+
+        // Tiếng nổ (FMOD)
+        if (!_weapon.explosionEvent.IsNull)
+            RuntimeManager.PlayOneShot(_weapon.explosionEvent, center);
 
         Destroy(gameObject);
     }

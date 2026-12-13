@@ -135,6 +135,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 15
   Length: 1500
+--- !u!114 &-6356639680922279711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Weapons/weapon_shotgun
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Weapons/weapon_shotgun
+  Guid:
+    Data1: 982656171
+    Data2: 1263691890
+    Data3: 483995048
+    Data4: 1490505147
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 500
 --- !u!114 &-5803271580667934648
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -243,6 +270,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 580
+--- !u!114 &-4796499486510675061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Airdrop/airdrop_notice
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Airdrop/airdrop_notice
+  Guid:
+    Data1: -2080819834
+    Data2: 1261311067
+    Data3: -2100870265
+    Data4: 2119622803
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 950
 --- !u!114 &-4315718722751031612
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -270,6 +324,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 444
+--- !u!114 &-4225439281247760141
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Weapons/weapon_toxic
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Weapons/weapon_toxic
+  Guid:
+    Data1: 424345791
+    Data2: 1198458876
+    Data3: -2100516181
+    Data4: -1715057412
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 500
 --- !u!114 &-4006752534042858035
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -324,6 +405,114 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 15
   Length: 500
+--- !u!114 &-2962304489906242638
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Weapons/weapon_smg
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Weapons/weapon_smg
+  Guid:
+    Data1: -1736326995
+    Data2: 1082850131
+    Data3: 98579864
+    Data4: -424088728
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 120
+--- !u!114 &-2076788615650900425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Weapons/weapon_rocket
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Weapons/weapon_rocket
+  Guid:
+    Data1: -1825647303
+    Data2: 1340972724
+    Data3: -1362668105
+    Data4: 739222250
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 1100
+--- !u!114 &-2059958798806089713
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Weapons/weapon_flamethrower
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Weapons/weapon_flamethrower
+  Guid:
+    Data1: 1554529153
+    Data2: 1314227155
+    Data3: 2139669378
+    Data4: -501926000
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 360
+--- !u!114 &-1792743585990792432
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Weapons/weapon_rocket_explosion
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Weapons/weapon_rocket_explosion
+  Guid:
+    Data1: -202285233
+    Data2: 1146219841
+    Data3: 1392376974
+    Data4: 1595183857
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 1900
 --- !u!114 &-1334518563839925171
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -378,6 +567,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 15
   Length: 1399
+--- !u!114 &-305717812292865885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Airdrop/airdrop_plane
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Airdrop/airdrop_plane
+  Guid:
+    Data1: 906918011
+    Data2: 1235003468
+    Data3: -1106943331
+    Data4: 1269349604
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 1
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 5
+  MaxDistance: 25
+  Length: 2400
 --- !u!114 &-83131345466553967
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -393,10 +609,10 @@ MonoBehaviour:
   Path: FMODProject/2DTopDownShooter/Build/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639325129430313099
+  lastModified: 639328071912555298
   FileSizes:
   - Name: Desktop
-    Value: 2587200
+    Value: 2688800
   Exists: 1
 --- !u!114 &11400000
 MonoBehaviour:
@@ -433,13 +649,24 @@ MonoBehaviour:
   - {fileID: -4006752534042858035}
   - {fileID: -5062717395816473060}
   - {fileID: -9121097759323173654}
+  - {fileID: -2076788615650900425}
+  - {fileID: -1792743585990792432}
+  - {fileID: -2059958798806089713}
+  - {fileID: -6356639680922279711}
+  - {fileID: -2962304489906242638}
+  - {fileID: -4225439281247760141}
+  - {fileID: 874676057031833159}
+  - {fileID: 4439058490727831879}
+  - {fileID: 5661216739901908240}
+  - {fileID: -305717812292865885}
+  - {fileID: -4796499486510675061}
   EditorParameters: []
   MasterBanks:
   - {fileID: -83131345466553967}
   StringsBanks:
   - {fileID: 6364501511238190349}
   cacheVersion: 132096
-  cacheTime: 639325129430323250
+  cacheTime: 639328071912576081
   SerializableEventsDict:
   - key: event:/Player/reload-gun-sound_CpHCnmK
     index: 0
@@ -479,6 +706,28 @@ MonoBehaviour:
     index: 17
   - key: event:/UI/NewBest
     index: 18
+  - key: event:/Weapons/weapon_rocket
+    index: 19
+  - key: event:/Weapons/weapon_rocket_explosion
+    index: 20
+  - key: event:/Weapons/weapon_flamethrower
+    index: 21
+  - key: event:/Weapons/weapon_shotgun
+    index: 22
+  - key: event:/Weapons/weapon_smg
+    index: 23
+  - key: event:/Weapons/weapon_toxic
+    index: 24
+  - key: event:/Weapons/weapon_railgun
+    index: 25
+  - key: event:/Weapons/weapon_laser
+    index: 26
+  - key: event:/Airdrop/airdrop_land
+    index: 27
+  - key: event:/Airdrop/airdrop_plane
+    index: 28
+  - key: event:/Airdrop/airdrop_notice
+    index: 29
 --- !u!114 &25935510324632988
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -506,6 +755,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 100
+--- !u!114 &874676057031833159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Weapons/weapon_railgun
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Weapons/weapon_railgun
+  Guid:
+    Data1: 308450250
+    Data2: 1326662029
+    Data3: -371863915
+    Data4: 1110750219
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 1480
 --- !u!114 &1129426841363931724
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -614,6 +890,60 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 1175
+--- !u!114 &4439058490727831879
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Weapons/weapon_laser
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Weapons/weapon_laser
+  Guid:
+    Data1: 338311153
+    Data2: 1339521538
+    Data3: -2085700968
+    Data4: -510012744
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 160
+--- !u!114 &5661216739901908240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Airdrop/airdrop_land
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Airdrop/airdrop_land
+  Guid:
+    Data1: 1900698462
+    Data2: 1281487054
+    Data3: 2045261744
+    Data4: -747154625
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 1
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 5
+  MaxDistance: 25
+  Length: 750
 --- !u!114 &6364501511238190349
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -629,8 +959,8 @@ MonoBehaviour:
   Path: FMODProject/2DTopDownShooter/Build/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639325129430323250
+  lastModified: 639328071912576081
   FileSizes:
   - Name: Desktop
-    Value: 1806
+    Value: 2306
   Exists: 1
