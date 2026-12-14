@@ -33,8 +33,8 @@ MonoBehaviour:
   fireMode: 1
   damage: 40
   timeBetweenShots: 1.1
-  ammoPerShot: 4
-  duration: 20
+  ammoPerShot: 0
+  duration: 15
   bulletPrefab: {fileID: 0}
   hitEffectPrefab: {fileID: 0}
   pellets: 1

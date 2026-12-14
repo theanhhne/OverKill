@@ -6236,7 +6236,7 @@ MonoBehaviour:
   timeBetweenWaves: 3
   startingWave: 1
   waveUI: {fileID: 897337803}
-  logWaveCountCheck: 1
+  logWaveCountCheck: 0
 --- !u!4 &834861333
 Transform:
   m_ObjectHideFlags: 0
@@ -6687,7 +6687,7 @@ MonoBehaviour:
   - 0.6
   - 0.5
   _weaponLifetime: 45
-  _firstDelay: 10
+  _firstDelay: 35
   _minInterval: 40
   _maxInterval: 60
   _minDistanceFromPlayer: 5
@@ -12192,7 +12192,7 @@ MonoBehaviour:
   nextButton: {fileID: 49151008}
   skipButton: {fileID: 118071629}
   enableTutorial: 1
-  forceShowTutorial: 1
+  forceShowTutorial: 0
   collectableStepTimeout: 15
   lowAmmoThreshold: 15
   ammoTipTimeout: 10

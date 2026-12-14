@@ -1,3 +1,6 @@
 job,persona,run_no,result,last_wave,run_time_s
 1,Kiter,1,died,2,108.5
 2,Kiter,2,died,4,386.6
+3,Kiter,3,died,3,237.0
+4,Kiter,4,died,3,161.0
+5,Kiter,5,died,2,244.1
