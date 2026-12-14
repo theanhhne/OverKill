@@ -64,6 +64,9 @@ public class PlayerShoot : MonoBehaviour
     private int AmmoCost => _weapon != null ? _weapon.ammoPerShot : _ammoPerShot;
     public bool HasAmmo => _currentAmmo >= AmmoCost;
 
+    /// Hook cho bot playtest: true = giữ nút bắn.
+    public bool BotFire { get; set; }
+
     // Fire rate nâng cấp áp dụng cho mọi loại súng
     private float CurrentInterval
     {
@@ -108,7 +111,7 @@ public class PlayerShoot : MonoBehaviour
         UpdateBeamVisual();
         UpdatePistolRegen();
 
-        if (_fireContinuously || _fireSingle)
+        if (_fireContinuously || _fireSingle || BotFire)
         {
             if (!HasAmmo)
             {
@@ -138,7 +141,7 @@ public class PlayerShoot : MonoBehaviour
     // Pistol là súng chờ: không bao giờ kẹt hẳn, nhưng chỉ hồi tới ngưỡng thấp
     private void UpdatePistolRegen()
     {
-        if (_weapon != null || _fireContinuously || _pistolRegenInterval <= 0f) return;
+        if (_weapon != null || _fireContinuously || BotFire || _pistolRegenInterval <= 0f) return;
 
         int cap = Mathf.RoundToInt(_maxAmmo * _pistolRegenCap);
         if (_currentAmmo >= cap) { _regenTimer = 0f; return; }

@@ -58,6 +58,12 @@ public class PlayerMovement : MonoBehaviour
 
     public bool IsDashing => _isDashing;
 
+    // ---- Hook cho bot playtest (không ảnh hưởng gameplay khi BotControlled = false) ----
+    public bool BotControlled { get; set; }
+    public Vector2 BotMove { get; set; }
+    public Vector2 BotAimPoint { get; set; }
+    public void BotDash() { TryDash(); }
+
     /// 0 = vừa lướt xong, 1 = sẵn sàng lướt lại. Dùng cho thanh hồi chiêu trên HUD.
     public float DashReadyProgress
     {
@@ -94,6 +100,11 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (BotControlled)
+        {
+            _movementInput = BotMove;
+        }
+
         SetPlayerVelocity();
         SetAnimation();
         RotateTowardsMouse();
@@ -194,7 +205,7 @@ _rigidbody.linearVelocity = moveDirection * (_speed * _speedMultiplier);
             return;
         }
 
-        Vector2 direction = _movementInput;
+        Vector2 direction = BotControlled ? BotMove : _movementInput;
 
         // Đứng yên thì lướt về phía đang ngắm.
         if (direction.sqrMagnitude < 0.01f)
@@ -249,6 +260,12 @@ _rigidbody.linearVelocity = moveDirection * (_speed * _speedMultiplier);
 
     private Vector2 GetAimDirection()
     {
+        if (BotControlled)
+        {
+            Vector2 toAim = BotAimPoint - _rigidbody.position;
+            return toAim.sqrMagnitude > 0.0001f ? toAim.normalized : (Vector2)transform.up;
+        }
+
         if (Mouse.current != null && _camera != null)
         {
             Vector2 mouseScreen = Mouse.current.position.ReadValue();
@@ -277,13 +294,23 @@ _rigidbody.linearVelocity = moveDirection * (_speed * _speedMultiplier);
     }
     private void RotateTowardsMouse()
 {
-    if (Mouse.current == null || _camera == null) return;
+    Vector2 direction;
 
-    Vector2 mouseScreen = Mouse.current.position.ReadValue();
-    Vector3 mouseWorld = _camera.ScreenToWorldPoint(new Vector3(
-        mouseScreen.x, mouseScreen.y, Mathf.Abs(_camera.transform.position.z)));
+    if (BotControlled)
+    {
+        direction = BotAimPoint - _rigidbody.position;
+    }
+    else
+    {
+        if (Mouse.current == null || _camera == null) return;
 
-    Vector2 direction = (Vector2)mouseWorld - _rigidbody.position;
+        Vector2 mouseScreen = Mouse.current.position.ReadValue();
+        Vector3 mouseWorld = _camera.ScreenToWorldPoint(new Vector3(
+            mouseScreen.x, mouseScreen.y, Mathf.Abs(_camera.transform.position.z)));
+
+        direction = (Vector2)mouseWorld - _rigidbody.position;
+    }
+
     if (direction.sqrMagnitude < 0.0001f) return;
 
     Quaternion target = Quaternion.LookRotation(Vector3.forward, direction);

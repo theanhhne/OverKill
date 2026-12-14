@@ -1,0 +1,7 @@
+job,persona,run_no,wave,is_boss,clear_time_s,hp_start,hp_end,dmg_taken,ammo_start,ammo_end,ammo_min,enemies_total,peak_alive,died
+1,Kiter,1,1,0,78.5,110.0,110.0,0.0,50,16,0,17,11,0
+1,Kiter,1,2,0,29.9,110.0,0.0,110.0,16,0,0,20,18,1
+2,Kiter,2,1,0,85.9,110.0,110.0,0.0,50,14,0,17,13,0
+2,Kiter,2,2,0,129.1,110.0,95.0,15.0,14,0,0,20,17,0
+2,Kiter,2,3,0,70.6,95.0,30.0,75.0,0,9,0,25,15,0
+2,Kiter,2,4,0,101.1,30.0,0.0,40.0,9,17,0,29,24,1

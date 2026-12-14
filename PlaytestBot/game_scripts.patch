@@ -1,0 +1,110 @@
+--- a/Assets/Script/Game/PlayerMovement.cs
++++ b/Assets/Script/Game/PlayerMovement.cs
+@@ -58,6 +58,12 @@
+ 
+     public bool IsDashing => _isDashing;
+ 
++    // ---- Hook cho bot playtest (không ảnh hưởng gameplay khi BotControlled = false) ----
++    public bool BotControlled { get; set; }
++    public Vector2 BotMove { get; set; }
++    public Vector2 BotAimPoint { get; set; }
++    public void BotDash() { TryDash(); }
++
+     /// 0 = vừa lướt xong, 1 = sẵn sàng lướt lại. Dùng cho thanh hồi chiêu trên HUD.
+     public float DashReadyProgress
+     {
+@@ -94,6 +100,11 @@
+ 
+     private void FixedUpdate()
+     {
++        if (BotControlled)
++        {
++            _movementInput = BotMove;
++        }
++
+         SetPlayerVelocity();
+         SetAnimation();
+         RotateTowardsMouse();
+@@ -194,7 +205,7 @@
+             return;
+         }
+ 
+-        Vector2 direction = _movementInput;
++        Vector2 direction = BotControlled ? BotMove : _movementInput;
+ 
+         // Đứng yên thì lướt về phía đang ngắm.
+         if (direction.sqrMagnitude < 0.01f)
+@@ -249,6 +260,12 @@
+ 
+     private Vector2 GetAimDirection()
+     {
++        if (BotControlled)
++        {
++            Vector2 toAim = BotAimPoint - _rigidbody.position;
++            return toAim.sqrMagnitude > 0.0001f ? toAim.normalized : (Vector2)transform.up;
++        }
++
+         if (Mouse.current != null && _camera != null)
+         {
+             Vector2 mouseScreen = Mouse.current.position.ReadValue();
+@@ -277,13 +294,23 @@
+     }
+     private void RotateTowardsMouse()
+ {
+-    if (Mouse.current == null || _camera == null) return;
+-
+-    Vector2 mouseScreen = Mouse.current.position.ReadValue();
+-    Vector3 mouseWorld = _camera.ScreenToWorldPoint(new Vector3(
+-        mouseScreen.x, mouseScreen.y, Mathf.Abs(_camera.transform.position.z)));
+-
+-    Vector2 direction = (Vector2)mouseWorld - _rigidbody.position;
++    Vector2 direction;
++
++    if (BotControlled)
++    {
++        direction = BotAimPoint - _rigidbody.position;
++    }
++    else
++    {
++        if (Mouse.current == null || _camera == null) return;
++
++        Vector2 mouseScreen = Mouse.current.position.ReadValue();
++        Vector3 mouseWorld = _camera.ScreenToWorldPoint(new Vector3(
++            mouseScreen.x, mouseScreen.y, Mathf.Abs(_camera.transform.position.z)));
++
++        direction = (Vector2)mouseWorld - _rigidbody.position;
++    }
++
+     if (direction.sqrMagnitude < 0.0001f) return;
+ 
+     Quaternion target = Quaternion.LookRotation(Vector3.forward, direction);
+--- a/Assets/Script/Game/PlayerShoot.cs
++++ b/Assets/Script/Game/PlayerShoot.cs
+@@ -64,6 +64,9 @@
+     private int AmmoCost => _weapon != null ? _weapon.ammoPerShot : _ammoPerShot;
+     public bool HasAmmo => _currentAmmo >= AmmoCost;
+ 
++    /// Hook cho bot playtest: true = giữ nút bắn.
++    public bool BotFire { get; set; }
++
+     // Fire rate nâng cấp áp dụng cho mọi loại súng
+     private float CurrentInterval
+     {
+@@ -108,7 +111,7 @@
+         UpdateBeamVisual();
+         UpdatePistolRegen();
+ 
+-        if (_fireContinuously || _fireSingle)
++        if (_fireContinuously || _fireSingle || BotFire)
+         {
+             if (!HasAmmo)
+             {
+@@ -138,7 +141,7 @@
+     // Pistol là súng chờ: không bao giờ kẹt hẳn, nhưng chỉ hồi tới ngưỡng thấp
+     private void UpdatePistolRegen()
+     {
+-        if (_weapon != null || _fireContinuously || _pistolRegenInterval <= 0f) return;
++        if (_weapon != null || _fireContinuously || BotFire || _pistolRegenInterval <= 0f) return;
+ 
+         int cap = Mathf.RoundToInt(_maxAmmo * _pistolRegenCap);
+         if (_currentAmmo >= cap) { _regenTimer = 0f; return; }
