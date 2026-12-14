@@ -21,6 +21,16 @@ public class WaveManager : MonoBehaviour
     [SerializeField, Min(0)] private int wave2EnemyCount = 20;
     [SerializeField, Min(0)] private int wave3EnemyCount = 25;
 
+    [Header("Level Curve (đặt tay theo wave, ưu tiên hơn công thức)")]
+    [Tooltip("Số quái thường của wave 1, 2, 3... Để trống = dùng công thức Difficulty Scaling bên dưới.")]
+    [SerializeField] private int[] normalCountOverrides =
+        { 15, 18, 20, 24, 14, 18, 24, 28, 32, 18, 24, 30, 34, 38, 20 };
+    [Tooltip("Số quái mạnh của wave 1, 2, 3... Để trống = dùng công thức.")]
+    [SerializeField] private int[] strongCountOverrides =
+        { 1, 1, 2, 2, 2, 2, 3, 3, 4, 3, 3, 4, 5, 5, 4 };
+    [Tooltip("Hết bảng đặt tay thì lặp lại bảng theo chu kỳ 'Boss Every Waves', mỗi chu kỳ cộng thêm bấy nhiêu %.")]
+    [SerializeField, Min(0f)] private float cycleGrowthPercent = 10f;
+
     [Header("Difficulty Scaling")]
     [SerializeField, Min(0f)] private float normalEnemyGrowthPercent = 25f;
     [SerializeField, Min(1)] private int strongMobStartCount = 1;
@@ -127,6 +137,9 @@ public class WaveManager : MonoBehaviour
 
     private int GetNormalEnemyCount(int wave)
     {
+        if (normalCountOverrides != null && normalCountOverrides.Length > 0)
+            return OverrideCount(normalCountOverrides, wave - 1);
+
         if (wave == 1) return wave1EnemyCount;
         if (wave == 2) return wave2EnemyCount;
         if (wave == 3) return wave3EnemyCount;
@@ -142,8 +155,36 @@ public class WaveManager : MonoBehaviour
 
     private int GetStrongMobCount(int wave)
     {
+        if (strongCountOverrides != null && strongCountOverrides.Length > 0)
+            return OverrideCount(strongCountOverrides, wave - 1);
+
         return strongMobStartCount
             + (wave - 1) / strongMobEveryWaves;
+    }
+
+    // index = wave - firstWave của bảng. Trong bảng: lấy đúng số. Ngoài bảng: lặp lại bảng theo chu kỳ.
+    private int OverrideCount(int[] list, int index)
+    {
+        if (index < 0) index = 0;
+        if (index < list.Length) return Mathf.Max(0, list[index]);
+        return CycleCount(list, index, bossEveryWaves, cycleGrowthPercent);
+    }
+
+    /// Vượt quá cuối bảng: lùi từng chu kỳ (cycle wave) về trong bảng, rồi tăng growthPercent% cho mỗi chu kỳ đã lùi.
+    /// Giữ nguyên hình răng cưa của bảng ở các chu kỳ sau.
+    public static int CycleCount(int[] list, int index, int cycle, float growthPercent)
+    {
+        cycle = Mathf.Max(1, cycle);
+        if (list.Length < cycle) return Mathf.Max(0, list[list.Length - 1]);
+
+        float growth = 1f + growthPercent / 100f;
+        int steps = 0;
+        int i = index;
+        while (i >= list.Length) { i -= cycle; steps++; }
+
+        float count = list[i];
+        for (int s = 0; s < steps; s++) count = Mathf.Ceil(count * growth);
+        return Mathf.Max(0, Mathf.RoundToInt(count));
     }
 
     private bool IsBossWave(int wave)
@@ -246,7 +287,7 @@ public class WaveManager : MonoBehaviour
         {
             if (!RuleUsable(rule)) continue;
 
-            int count = rule.GetCount(wave);
+            int count = rule.GetCount(wave, bossEveryWaves, cycleGrowthPercent);
             Debug.Log($"Wave {wave} | {rule.label}: {count}");
             StartSpawners(rule.spawners, count);
             total += count;
@@ -449,9 +490,13 @@ public class SpecialEnemyRule
              "Phần tử 0 = First Wave, phần tử 1 = wave kế tiếp... Hết danh sách thì quay về công thức.")]
     public int[] overrideCounts;
 
+    [Tooltip("Bật: hết danh sách Override Counts thì lặp lại danh sách theo chu kỳ boss (cộng thêm %) " +
+             "thay vì quay về công thức.")]
+    public bool repeatCycleAfterOverrides;
+
     [System.NonSerialized] public bool disabled;
 
-    public int GetCount(int wave)
+    public int GetCount(int wave, int cycle = 5, float growthPercent = 10f)
     {
         if (wave < firstWave) return 0;
 
@@ -459,6 +504,9 @@ public class SpecialEnemyRule
 
         if (overrideCounts != null && index < overrideCounts.Length)
             return Mathf.Max(0, overrideCounts[index]);
+
+        if (repeatCycleAfterOverrides && overrideCounts != null && overrideCounts.Length > 0)
+            return Mathf.Clamp(WaveManager.CycleCount(overrideCounts, index, cycle, growthPercent), 0, maxCount);
 
         int count = startCount + (index / Mathf.Max(1, everyWaves)) * addPerStep;
         return Mathf.Clamp(count, 0, maxCount);

@@ -309,6 +309,15 @@ public class PlayerShoot : MonoBehaviour
         {
             if (hit.collider == null) continue;
 
+            // Thùng nổ: tia gây sát thương rồi dừng lại (xét trước nhánh tường vì thùng nằm layer Wall)
+            ExplosiveBarrel barrel = hit.collider.GetComponentInParent<ExplosiveBarrel>();
+            if (barrel != null)
+            {
+                barrel.TakeDamage(damage);
+                endDistance = hit.distance;
+                break;
+            }
+
             // Tia bị tường chặn
             if (hit.collider.gameObject.layer == _wallLayer)
             {

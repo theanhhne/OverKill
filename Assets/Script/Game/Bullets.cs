@@ -19,6 +19,7 @@ public class Bullet : MonoBehaviour
     private readonly HashSet<Collider2D> _alreadyHit = new HashSet<Collider2D>();
 
     private float BaseDamage => _weapon != null ? _weapon.damage : 10f;
+    private float BarrelDamage => BaseDamage + PlayerStats.DamageBonus * WeaponData.UpgradeScale(_weapon);
     private float Knockback => _weapon != null ? _weapon.knockback : _knockbackStrength;
 
     public void Setup(WeaponData weapon)
@@ -61,6 +62,20 @@ public class Bullet : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        // Thùng nổ nằm trên layer Wall nên phải xét TRƯỚC nhánh tường bên dưới.
+        ExplosiveBarrel barrel = collision.GetComponentInParent<ExplosiveBarrel>();
+        if (barrel != null)
+        {
+            if (_weapon != null && _weapon.explosionRadius > 0f) Explode(); // Explode() tự gây sát thương thùng
+            else
+            {
+                barrel.TakeDamage(BarrelDamage);
+                SpawnHitEffect();
+                Destroy(gameObject);
+            }
+            return;
+        }
+
         // Đạn chạm tường/bụi (layer Wall) thì biến mất.
         if (collision.gameObject.layer == _wallLayer)
         {
@@ -90,6 +105,9 @@ public class Bullet : MonoBehaviour
         Collider2D[] cols = Physics2D.OverlapCircleAll(transform.position, _weapon.explosionRadius);
         foreach (Collider2D c in cols)
         {
+            ExplosiveBarrel barrel = c.GetComponentInParent<ExplosiveBarrel>();
+            if (barrel != null) { barrel.TakeDamage(BarrelDamage); continue; }
+
             EnemyMovement em = c.GetComponent<EnemyMovement>();
             if (em == null) continue;
             Vector2 dir = ((Vector2)c.transform.position - (Vector2)transform.position).normalized;

@@ -121,7 +121,8 @@ public class RocketProjectile : MonoBehaviour
     {
         if (_weapon == null || _exploded) return;
 
-        if (other.gameObject.layer == _wallLayer || other.GetComponent<EnemyMovement>() != null)
+        if (other.gameObject.layer == _wallLayer || other.GetComponent<EnemyMovement>() != null ||
+            other.GetComponentInParent<ExplosiveBarrel>() != null)
             Explode();
     }
 
@@ -136,8 +137,21 @@ public class RocketProjectile : MonoBehaviour
         Collider2D[] cols = Physics2D.OverlapCircleAll(center, radius);
         HashSet<EnemyMovement> done = new HashSet<EnemyMovement>();
 
+        HashSet<ExplosiveBarrel> barrelsDone = new HashSet<ExplosiveBarrel>();
+
         foreach (Collider2D c in cols)
         {
+            ExplosiveBarrel barrel = c.GetComponentInParent<ExplosiveBarrel>();
+            if (barrel != null)
+            {
+                if (barrelsDone.Add(barrel))
+                {
+                    float bd = Vector2.Distance(center, c.ClosestPoint(center));
+                    barrel.TakeDamage(baseDamage * Mathf.Lerp(1f, _edgeDamageRatio, Mathf.Clamp01(bd / radius)));
+                }
+                continue;
+            }
+
             EnemyMovement em = c.GetComponent<EnemyMovement>();
             if (em == null || !done.Add(em)) continue;
 
