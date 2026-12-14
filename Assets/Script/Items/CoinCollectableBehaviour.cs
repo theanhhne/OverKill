@@ -17,6 +17,8 @@ public class CoinCollectableBehaviour : MonoBehaviour, ICollectableBehaviour
         PlayerProfile.AddCoins(_value);
         RunStats.AddCoins(_value);
 
+        TutorialManager.Instance?.NotifyCoinPickedUp();
+
         // Collectable huỷ object ngay sau khi nhặt, nên dùng PlayOneShot
         // (tự quản lý vòng đời, không phụ thuộc object này).
         if (!_pickupEvent.IsNull)

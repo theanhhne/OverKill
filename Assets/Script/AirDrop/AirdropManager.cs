@@ -293,6 +293,7 @@ public class AirdropManager : MonoBehaviour
         SpawnPointResolver.TryResolve(target, _clearRadius, 0.4f, 2.5f, out weaponPos);
         GameObject weaponGo = Instantiate(weaponPrefab, new Vector3(weaponPos.x, weaponPos.y, 0f), Quaternion.identity);
         _trackedWeapon = weaponGo;
+        TutorialManager.Instance?.NotifyAirdropLanded();
         _indicator = IndicatorState.WaitingPickup;
         _indicatorHideAt = Time.time + _indicatorAfterLanding;
         StartCoroutine(WeaponLifetime(weaponGo));

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,6 +17,10 @@ public class TutorialManager : MonoBehaviour
     // (Bước Collectable chỉ hiện khi vật phẩm thật sự xuất hiện nên không đi tới bằng Next.)
     private const int LastManualStep = StepSurvive;
 
+    // Mẹo ngắn hiện một lần khi người chơi gặp lần đầu (sau khi tutorial cơ bản đã xong).
+    private enum Tip { None, Ammo, Airdrop, Coin, Hazard }
+    private const string TipKeyPrefix = "TutorialTip_";
+
     public static TutorialManager Instance { get; private set; }
 
     [Header("Tutorial UI")]
@@ -31,12 +36,38 @@ public class TutorialManager : MonoBehaviour
     [Tooltip("Bật để test lại tutorial dù đã hoàn thành trước đó.")]
     [SerializeField] private bool forceShowTutorial = false;
 
+    [Tooltip("Bước COLLECTABLE tự đóng tutorial sau bấy nhiêu giây nếu chưa nhặt vật phẩm. 0 = không tự đóng.")]
+    [SerializeField] private float collectableStepTimeout = 15f;
+
+    [Header("Mẹo (hiện một lần, sau tutorial cơ bản)")]
+    [Tooltip("Đạn <= số này thì hiện mẹo về đạn.")]
+    [SerializeField] private int lowAmmoThreshold = 15;
+    [SerializeField] private float ammoTipTimeout = 10f;
+    [SerializeField] private float airdropTipTimeout = 10f;
+    [SerializeField] private float coinTipTimeout = 6f;
+    [SerializeField] private float hazardTipTimeout = 8f;
+
     [Header("Chữ trên nút Next")]
     [SerializeField] private string nextLabel = "Next";
     [SerializeField] private string finishLabel = "Finish";
 
     private int currentStep;
     private bool tutorialActive;
+    private float collectableStepStartTime;
+
+    private Tip activeTip = Tip.None;
+    // Mẹo đã hiện trong lần chơi này. Chặn hiện lặp kể cả khi forceShowTutorial bật
+    // (lúc đó trạng thái "đã xem" không được lưu vào PlayerPrefs).
+    private readonly HashSet<Tip> shownThisSession = new HashSet<Tip>();
+
+    // Airdrop chỉ xảy ra thưa thớt nên nếu bị chặn (tutorial cơ bản đang chạy, mẹo khác đang hiện)
+    // thì nhớ lại và hiện ngay khi hết bị chặn, miễn là súng còn nằm đó.
+    private const float PendingAirdropWindow = 40f;
+    private bool airdropPending;
+    private float airdropPendingTime;
+    private float tipStartTime;
+    private float tipTimeout;
+    private PlayerShoot playerShoot;
 
     private readonly string[] titles =
     {
@@ -71,7 +102,7 @@ public class TutorialManager : MonoBehaviour
 
         // Skip: đóng tutorial ngay.
         if (skipButton != null)
-            skipButton.onClick.AddListener(FinishTutorial);
+            skipButton.onClick.AddListener(OnSkipPressed);
 
         if (tutorialPanel != null)
             tutorialPanel.SetActive(false);
@@ -94,6 +125,47 @@ public class TutorialManager : MonoBehaviour
             tutorialPanel.SetActive(true);
 
         ShowCurrentStep();
+    }
+
+    private void Start()
+    {
+        if (!enableTutorial)
+            return;
+
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null)
+            playerShoot = player.GetComponent<PlayerShoot>();
+
+        if (playerShoot != null)
+            playerShoot.OnAmmoChanged += HandleAmmoChanged;
+    }
+
+    private void Update()
+    {
+        // Mẹo tự đóng sau một lúc.
+        if (activeTip != Tip.None)
+        {
+            if (tipTimeout > 0f && Time.unscaledTime - tipStartTime >= tipTimeout)
+                CloseTip();
+
+            return;
+        }
+
+        // Airdrop bị chặn trước đó: hiện ngay khi tutorial cơ bản đã xong.
+        if (airdropPending)
+        {
+            if (Time.unscaledTime - airdropPendingTime > PendingAirdropWindow)
+                airdropPending = false;
+            else if (!tutorialActive)
+                TryShowTip(Tip.Airdrop);
+        }
+
+        // Không để tutorial kẹt mãi ở bước COLLECTABLE nếu người chơi không nhặt vật phẩm.
+        if (!tutorialActive || currentStep != StepCollectable || collectableStepTimeout <= 0f)
+            return;
+
+        if (Time.unscaledTime - collectableStepStartTime >= collectableStepTimeout)
+            FinishTutorial();
     }
 
     private void ShowCurrentStep()
@@ -119,6 +191,12 @@ public class TutorialManager : MonoBehaviour
     // Bấm Next: sang bước kế tiếp, hoặc đóng tutorial nếu đã tới bước cuối.
     private void NextStep()
     {
+        if (activeTip != Tip.None)
+        {
+            CloseTip();
+            return;
+        }
+
         if (!tutorialActive)
             return;
 
@@ -152,13 +230,15 @@ public class TutorialManager : MonoBehaviour
         ShowCurrentStep();
     }
 
-    // Collectable xuất hiện: chuyển thẳng sang hướng dẫn nhặt vật phẩm.
+    // Collectable xuất hiện: chỉ chuyển sang hướng dẫn nhặt vật phẩm khi người chơi
+    // đã qua bước MOVE và SHOOT (đang ở bước SURVIVE). Nếu vật phẩm rơi sớm hơn thì bỏ qua.
     public void NotifyCollectableSpawned()
     {
-        if (!tutorialActive || currentStep == StepCollectable)
+        if (!tutorialActive || currentStep != StepSurvive)
             return;
 
         currentStep = StepCollectable;
+        collectableStepStartTime = Time.unscaledTime;
         ShowCurrentStep();
     }
 
@@ -168,6 +248,149 @@ public class TutorialManager : MonoBehaviour
             return;
 
         FinishTutorial();
+    }
+
+    private void OnSkipPressed()
+    {
+        if (activeTip != Tip.None)
+        {
+            CloseTip();
+            return;
+        }
+
+        FinishTutorial();
+    }
+
+    // ----------------------------------------------------------------- mẹo
+
+    private void HandleAmmoChanged(int current, int max)
+    {
+        if (current <= lowAmmoThreshold)
+            TryShowTip(Tip.Ammo);
+    }
+
+    // Hộp tiếp tế vừa vỡ ra và súng đã hiện.
+    public void NotifyAirdropLanded()
+    {
+        if (!enableTutorial || shownThisSession.Contains(Tip.Airdrop))
+            return;
+
+        // Người chơi đã di chuyển và bắn rồi, bước SURVIVE chỉ còn là lời nhắc
+        // nên đóng nó để nhường chỗ cho hướng dẫn airdrop.
+        if (tutorialActive && currentStep == StepSurvive)
+            FinishTutorial();
+
+        airdropPending = true;
+        airdropPendingTime = Time.unscaledTime;
+        TryShowTip(Tip.Airdrop);
+    }
+
+    public void NotifyCoinPickedUp()
+    {
+        TryShowTip(Tip.Coin);
+    }
+
+    // Vùng nguy hiểm đầu tiên vừa xuất hiện (đang ở pha cảnh báo).
+    public void NotifyHazardWarning()
+    {
+        TryShowTip(Tip.Hazard);
+    }
+
+    public void NotifyAmmoPickedUp()
+    {
+        if (activeTip == Tip.Ammo)
+            CloseTip();
+    }
+
+    public void NotifyWeaponPickedUp()
+    {
+        airdropPending = false;
+
+        if (activeTip == Tip.Airdrop)
+            CloseTip();
+    }
+
+    private void TryShowTip(Tip tip)
+    {
+        // Chỉ hiện sau khi tutorial cơ bản xong, và không chồng lên mẹo khác.
+        if (!enableTutorial || tutorialActive || activeTip != Tip.None || GameManager.IsGameOver)
+            return;
+
+        if (shownThisSession.Contains(tip))
+            return;
+
+        string key = TipKeyPrefix + tip;
+        if (!forceShowTutorial && PlayerPrefs.GetInt(key, 0) == 1)
+            return;
+
+        string title;
+        string message;
+        float timeout;
+
+        switch (tip)
+        {
+            case Tip.Ammo:
+                title = "AMMO";
+                message = "Đạn sắp hết! Hạ zombie để nhặt hộp đạn rơi ra. Hết đạn là không bắn được nữa.";
+                timeout = ammoTipTimeout;
+                break;
+            case Tip.Airdrop:
+                title = "AIRDROP";
+                message = "Hộp tiếp tế vừa hạ cánh! Chạy tới chỗ có mũi tên để nhặt súng đặc biệt. Súng chỉ dùng được một lúc rồi sẽ hết.";
+                timeout = airdropTipTimeout;
+                break;
+            case Tip.Coin:
+                title = "COIN";
+                message = "Bạn vừa nhặt coin! Coin được giữ lại sau mỗi ván, dùng để nâng cấp ở màn Upgrade.";
+                timeout = coinTipTimeout;
+                break;
+            case Tip.Hazard:
+                title = "HAZARD";
+                message = "Vùng đỏ sắp gây sát thương! Chạy ra khỏi vòng tròn trước khi nó bật, hoặc bấm Left Shift để lướt qua.";
+                timeout = hazardTipTimeout;
+                break;
+            default:
+                return;
+        }
+
+        shownThisSession.Add(tip);
+        if (tip == Tip.Airdrop)
+            airdropPending = false;
+        activeTip = tip;
+        tipStartTime = Time.unscaledTime;
+        tipTimeout = timeout;
+
+        // Khi test, không ghi đè trạng thái đã lưu.
+        if (!forceShowTutorial)
+        {
+            PlayerPrefs.SetInt(key, 1);
+            PlayerPrefs.Save();
+        }
+
+        if (tutorialTitle != null)
+            tutorialTitle.text = title;
+
+        if (tutorialText != null)
+            tutorialText.text = message;
+
+        if (nextButton != null)
+        {
+            TMP_Text buttonText = nextButton.GetComponentInChildren<TMP_Text>();
+
+            if (buttonText != null)
+                buttonText.text = finishLabel;
+        }
+
+        if (tutorialPanel != null)
+            tutorialPanel.SetActive(true);
+    }
+
+    private void CloseTip()
+    {
+        activeTip = Tip.None;
+
+        if (tutorialPanel != null)
+            tutorialPanel.SetActive(false);
     }
 
     public void FinishTutorial()
@@ -190,11 +413,14 @@ public class TutorialManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (playerShoot != null)
+            playerShoot.OnAmmoChanged -= HandleAmmoChanged;
+
         if (nextButton != null)
             nextButton.onClick.RemoveListener(NextStep);
 
         if (skipButton != null)
-            skipButton.onClick.RemoveListener(FinishTutorial);
+            skipButton.onClick.RemoveListener(OnSkipPressed);
 
         if (Instance == this)
             Instance = null;

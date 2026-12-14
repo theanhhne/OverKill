@@ -46,6 +46,34 @@ public class HealthController : MonoBehaviour
 
         _currentHealth = Mathf.Max(0f, _currentHealth - damageAmount);
 
+        ShowDamagePopup(damageAmount);
+
+        OnHealthChanged?.Invoke();
+        OnDamaged?.Invoke();
+
+        if (_currentHealth <= 0f)
+            OnDied?.Invoke();
+    }
+
+    /// Sát thương từ môi trường (vùng nguy hiểm...). Khác TakeDamage: KHÔNG gọi OnDamaged,
+    /// nên không kích hoạt khung bất tử sau khi trúng đòn hay cú nháy đỏ của màn hình.
+    /// Vẫn tôn trọng IsInvincible (ví dụ đang dash).
+    public void TakeEnvironmentalDamage(float damageAmount)
+    {
+        if (_currentHealth <= 0f || IsInvincible || damageAmount <= 0f) return;
+
+        _currentHealth = Mathf.Max(0f, _currentHealth - damageAmount);
+
+        ShowDamagePopup(damageAmount);
+
+        OnHealthChanged?.Invoke();
+
+        if (_currentHealth <= 0f)
+            OnDied?.Invoke();
+    }
+
+    private void ShowDamagePopup(float damageAmount)
+    {
         if (_showDamagePopup && damageAmount > 0f && DamagePopupSpawner.Instance != null)
         {
             Vector3 spawnPosition;
@@ -64,12 +92,6 @@ public class HealthController : MonoBehaviour
 
             DamagePopupSpawner.Instance.Spawn(spawnPosition, damageAmount);
         }
-
-        OnHealthChanged?.Invoke();
-        OnDamaged?.Invoke();
-
-        if (_currentHealth <= 0f)
-            OnDied?.Invoke();
     }
 
     public void AddHealth(float amountToAdd)

@@ -76,6 +76,8 @@ public class WeaponCollectableBehaviour : MonoBehaviour, ICollectableBehaviour
         playerShoot.EquipWeapon(_weapon, _bonusAmmo);
         playerShoot.PlayReloadSound();
 
+        TutorialManager.Instance?.NotifyWeaponPickedUp();
+
         WeaponVFX.Burst(player.transform.position, _weapon.color, 12, 5f, 0.45f, 0.16f);
 
         if (BoosterPopupUI.Instance != null)
