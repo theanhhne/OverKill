@@ -264,7 +264,7 @@ public class PlayerShoot : MonoBehaviour
 
             Quaternion rotation = transform.rotation * Quaternion.Euler(0f, 0f, angleOffset);
 
-            GameObject bullet = Instantiate(prefab, _gunOffset.position, rotation);
+            GameObject bullet = PoolManager.Spawn(prefab, _gunOffset.position, rotation);
 
             Bullet bulletScript = bullet.GetComponent<Bullet>();
             if (bulletScript != null) bulletScript.Setup(_weapon);

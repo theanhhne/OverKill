@@ -7,7 +7,7 @@ using UnityEngine;
 /// WeaponData (Rocket) > Bullet Prefab, và set Fire Mode = Rocket.
 /// Nổ lan: sát thương giảm dần từ tâm ra mép, spawn prefab "Rocket Explosion".
 [RequireComponent(typeof(Rigidbody2D))]
-public class RocketProjectile : MonoBehaviour
+public class RocketProjectile : MonoBehaviour, IPoolable
 {
     [Header("Prefab refs")]
     [Tooltip("Prefab vụ nổ (Rocket Explosion)")]
@@ -34,6 +34,7 @@ public class RocketProjectile : MonoBehaviour
     private float _age, _smokeTimer;
     private int _wallLayer;
     private bool _exploded;
+    private float _lifeLeft;   // thay cho Destroy hẹn giờ, vì rocket được dùng lại từ pool
 
     /// Bắn 1 quả rocket từ prefab. prefab = WeaponData.bulletPrefab (phải có RocketProjectile).
     public static RocketProjectile Spawn(WeaponData weapon, GameObject prefab, Vector2 position, Quaternion rotation)
@@ -44,12 +45,12 @@ public class RocketProjectile : MonoBehaviour
             return null;
         }
 
-        GameObject go = Instantiate(prefab, new Vector3(position.x, position.y, 0f), rotation);
+        GameObject go = PoolManager.Spawn(prefab, new Vector3(position.x, position.y, 0f), rotation);
         RocketProjectile rocket = go.GetComponent<RocketProjectile>();
         if (rocket == null)
         {
             Debug.LogError("[Rocket] Bullet Prefab của '" + weapon.displayName + "' thiếu component RocketProjectile.");
-            Destroy(go);
+            PoolManager.Despawn(go);
             return null;
         }
 
@@ -70,13 +71,40 @@ public class RocketProjectile : MonoBehaviour
         _weapon = weapon;
         _dir = transform.up;
 
-        // rocketSize phóng to cả quả rocket lẫn collider
+        // rocketSize phóng to cả quả rocket lẫn collider.
+        // (PoolManager đã đặt lại scale gốc của prefab trước khi gọi tới đây, nên không bị to dần.)
         transform.localScale *= Mathf.Max(0.3f, weapon.rocketSize);
 
         _rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         _rb.linearVelocity = _dir * (weapon.bulletSpeed * _startSpeedRatio);
 
-        Destroy(gameObject, _maxLifetime);
+        _lifeLeft = _maxLifetime;
+    }
+
+    // ---------- Object Pool ----------
+
+    public void OnSpawn()
+    {
+        _weapon = null;
+        _exploded = false;
+        _age = 0f;
+        _smokeTimer = 0f;
+        _lifeLeft = 0f;
+        if (_flame != null) _flame.localScale = _flameBaseScale;
+    }
+
+    public void OnDespawn()
+    {
+        if (_rb != null)
+        {
+            _rb.linearVelocity = Vector2.zero;
+            _rb.angularVelocity = 0f;
+        }
+    }
+
+    private void Despawn()
+    {
+        PoolManager.Despawn(gameObject);
     }
 
     private void FixedUpdate()
@@ -90,7 +118,15 @@ public class RocketProjectile : MonoBehaviour
 
     private void Update()
     {
-        if (_weapon == null || _exploded) return;
+        if (_exploded) return;
+
+        if (_lifeLeft > 0f)
+        {
+            _lifeLeft -= Time.deltaTime;
+            if (_lifeLeft <= 0f) { Despawn(); return; }
+        }
+
+        if (_weapon == null) return;
 
         _age += Time.deltaTime;
 
@@ -192,7 +228,7 @@ public class RocketProjectile : MonoBehaviour
         if (!_weapon.explosionEvent.IsNull)
             RuntimeManager.PlayOneShot(_weapon.explosionEvent, center);
 
-        Destroy(gameObject);
+        Despawn();
     }
 
     private void DestroyWhenOffScreen()
@@ -204,7 +240,7 @@ public class RocketProjectile : MonoBehaviour
         if (sp.x < -margin || sp.x > _camera.pixelWidth + margin ||
             sp.y < -margin || sp.y > _camera.pixelHeight + margin)
         {
-            Destroy(gameObject);
+            Despawn();
         }
     }
 }

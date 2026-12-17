@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Bullet : MonoBehaviour
+public class Bullet : MonoBehaviour, IPoolable
 {
     [SerializeField]
     private float _knockbackStrength = 3f;
@@ -18,6 +18,15 @@ public class Bullet : MonoBehaviour
     private float _trailTimer;
     private readonly HashSet<Collider2D> _alreadyHit = new HashSet<Collider2D>();
 
+    // Thời gian sống còn lại (<= 0 nghĩa là không giới hạn). Dùng bộ đếm thay cho Destroy hẹn giờ,
+    // vì object được dùng lại từ pool nên lệnh Destroy hẹn giờ không còn phù hợp.
+    private float _lifeLeft;
+
+    private SpriteRenderer _spriteRenderer;
+    private Color _defaultColor = Color.white;
+    private Rigidbody2D _rb;
+    private bool _despawned;   // đã trả về pool: bỏ qua các va chạm còn lại trong cùng bước vật lý
+
     private float BaseDamage => _weapon != null ? _weapon.damage : 10f;
     private float BarrelDamage => BaseDamage + PlayerStats.DamageBonus * WeaponData.UpgradeScale(_weapon);
     private float Knockback => _weapon != null ? _weapon.knockback : _knockbackStrength;
@@ -29,10 +38,40 @@ public class Bullet : MonoBehaviour
 
         _pierceLeft = weapon.pierceCount;
 
-        SpriteRenderer sr = GetComponentInChildren<SpriteRenderer>();
-        if (sr != null) sr.color = weapon.color;
+        if (_spriteRenderer != null) _spriteRenderer.color = weapon.color;
 
-        if (weapon.bulletLifetime > 0f) Destroy(gameObject, weapon.bulletLifetime);
+        _lifeLeft = weapon.bulletLifetime > 0f ? weapon.bulletLifetime : 0f;
+    }
+
+    // ---------- Object Pool ----------
+
+    public void OnSpawn()
+    {
+        // Đưa viên đạn về như mới trước khi PlayerShoot gọi Setup().
+        _weapon = null;
+        _pierceLeft = 0;
+        _trailTimer = 0f;
+        _lifeLeft = 0f;
+        _alreadyHit.Clear();
+        _despawned = false;
+        if (_spriteRenderer != null) _spriteRenderer.color = _defaultColor;
+    }
+
+    public void OnDespawn()
+    {
+        if (_rb != null)
+        {
+            _rb.linearVelocity = Vector2.zero;
+            _rb.angularVelocity = 0f;
+        }
+        _alreadyHit.Clear();
+    }
+
+    private void Despawn()
+    {
+        if (_despawned) return;
+        _despawned = true;
+        PoolManager.Despawn(gameObject);
     }
 
     private void Awake()
@@ -41,13 +80,22 @@ public class Bullet : MonoBehaviour
         _wallLayer = LayerMask.NameToLayer("Wall");
 
         // Đạn nhanh không bị lọt qua collider mỏng giữa 2 bước vật lý.
-        Rigidbody2D rb = GetComponent<Rigidbody2D>();
-        if (rb != null) rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        _rb = GetComponent<Rigidbody2D>();
+        if (_rb != null) _rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+
+        _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        if (_spriteRenderer != null) _defaultColor = _spriteRenderer.color;
     }
 
     private void Update()
     {
-        DestroyWhenOffScreen();
+        if (_lifeLeft > 0f)
+        {
+            _lifeLeft -= Time.deltaTime;
+            if (_lifeLeft <= 0f) { Despawn(); return; }
+        }
+
+        if (DestroyWhenOffScreen()) return;
 
         if (_weapon != null && _weapon.trail)
         {
@@ -62,6 +110,8 @@ public class Bullet : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (_despawned) return;
+
         // Thùng nổ nằm trên layer Wall nên phải xét TRƯỚC nhánh tường bên dưới.
         ExplosiveBarrel barrel = collision.GetComponentInParent<ExplosiveBarrel>();
         if (barrel != null)
@@ -71,7 +121,7 @@ public class Bullet : MonoBehaviour
             {
                 barrel.TakeDamage(BarrelDamage);
                 SpawnHitEffect();
-                Destroy(gameObject);
+                Despawn();
             }
             return;
         }
@@ -80,7 +130,7 @@ public class Bullet : MonoBehaviour
         if (collision.gameObject.layer == _wallLayer)
         {
             if (_weapon != null && _weapon.explosionRadius > 0f) Explode();
-            else { SpawnHitEffect(); Destroy(gameObject); }
+            else { SpawnHitEffect(); Despawn(); }
             return;
         }
 
@@ -97,7 +147,7 @@ public class Bullet : MonoBehaviour
         Hit(collision, enemyMovement, transform.up);
         SpawnHitEffect();
 
-        if (_pierceLeft-- <= 0) Destroy(gameObject);
+        if (_pierceLeft-- <= 0) Despawn();
     }
 
     private void Explode()
@@ -119,7 +169,7 @@ public class Bullet : MonoBehaviour
         WeaponVFX.Shake(_weapon.shakeDuration, _weapon.shakeMagnitude);
 
         SpawnHitEffect();
-        Destroy(gameObject);
+        Despawn();
     }
 
     private void Hit(Collider2D target, EnemyMovement enemyMovement, Vector2 knockDir)
@@ -162,8 +212,12 @@ public class Bullet : MonoBehaviour
         Destroy(fx, 2f); // chắc chắn dọn dẹp, không để rác tích tụ trong scene
     }
 
-    private void DestroyWhenOffScreen()
+    /// Trả về true nếu viên đạn đã ra khỏi màn hình và bị trả về pool.
+    private bool DestroyWhenOffScreen()
     {
+        if (_camera == null) _camera = Camera.main;
+        if (_camera == null) return false;
+
         Vector2 screenPosition = _camera.WorldToScreenPoint(transform.position);
 
         if (screenPosition.x < 0 ||
@@ -171,7 +225,10 @@ public class Bullet : MonoBehaviour
             screenPosition.y < 0 ||
             screenPosition.y > _camera.pixelHeight)
         {
-            Destroy(gameObject);
+            Despawn();
+            return true;
         }
+
+        return false;
     }
 }
