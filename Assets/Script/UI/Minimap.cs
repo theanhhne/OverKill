@@ -3,24 +3,40 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// Minimap góc màn hình: nền là ảnh map chụp sẵn (menu OverKill > Bake Minimap),
-/// bên trên vẽ các biểu tượng theo vị trí thật trong đấu trường:
-///   người chơi (mũi tên theo hướng nhìn), quái (chấm đỏ), boss (chấm to nhấp nháy),
-///   hàng thả dù (chấm vàng), thùng nổ (chấm cam) và khung vùng camera đang nhìn.
+/// Minimap vuông ở góc màn hình. Nền là ảnh map chụp sẵn (menu OverKill > Bake Minimap).
+///
+/// Có 3 chế độ, phím M để chuyển lần lượt:
+///   Follow - người chơi luôn ở giữa khung, map trượt theo (chỉ thấy một vùng quanh người chơi).
+///   Full   - thấy toàn bộ đấu trường, kèm khung vùng camera đang nhìn.
+///   Hidden - ẩn minimap.
+///
+/// Biểu tượng: người chơi (mũi tên theo hướng nhìn), quái (chấm đỏ), boss (chấm to nhấp nháy),
+/// hàng thả dù (chấm vàng), thùng nổ (chấm cam). Ở chế độ Follow, quái/thùng ngoài tầm thì ẩn,
+/// còn boss và hàng thả dù ngoài tầm được ghim ở mép khung để chỉ hướng.
 ///
 /// Dựng sẵn UI bằng menu  Tools/UI/Build Minimap  (tự tạo khung và nối mọi field).
-/// Không cần cập nhật gì khi thêm loại quái mới: mọi EnemyWaveMember đều được vẽ.
 public class Minimap : MonoBehaviour
 {
+    public enum Mode { Follow, Full, Hidden }
+
     [Header("Tham chiếu UI (Build Minimap tự nối)")]
-    [Tooltip("Vùng hiển thị map. Các biểu tượng được đặt theo kích thước vùng này.")]
+    [Tooltip("Khung vuông hiển thị map (có RectMask2D để cắt phần tràn).")]
     [SerializeField] private RectTransform _mapArea;
+    [Tooltip("Ảnh map, con của Map Area. Script tự đặt kích thước và vị trí theo chế độ.")]
+    [SerializeField] private RectTransform _mapImage;
     [Tooltip("Lớp chứa biểu tượng (con của Map Area, phủ kín Map Area).")]
     [SerializeField] private RectTransform _iconLayer;
     [SerializeField] private Image _playerIcon;
-    [Tooltip("Khung chữ nhật thể hiện vùng camera đang nhìn. Để trống nếu không cần.")]
+    [Tooltip("Khung chữ nhật thể hiện vùng camera đang nhìn (chỉ hiện ở chế độ Full).")]
     [SerializeField] private RectTransform _viewFrame;
     [SerializeField] private CanvasGroup _group;
+
+    [Header("Chế độ")]
+    [SerializeField] private Mode _startMode = Mode.Follow;
+    [Tooltip("Chế độ Follow: số đơn vị world nhìn thấy theo cạnh khung (đấu trường khoảng 27 x 36).")]
+    [SerializeField, Min(2f)] private float _followViewSize = 14f;
+    [Tooltip("Phím chuyển chế độ Follow -> Full -> Hidden.")]
+    [SerializeField] private Key _toggleKey = Key.M;
 
     [Header("Màu và kích thước biểu tượng (pixel UI)")]
     [SerializeField] private Color _enemyColor = new Color(1f, 0.25f, 0.2f, 1f);
@@ -31,10 +47,8 @@ public class Minimap : MonoBehaviour
     [SerializeField] private float _dropSize = 14f;
     [SerializeField] private Color _barrelColor = new Color(1f, 0.55f, 0.15f, 0.9f);
     [SerializeField] private float _barrelSize = 7f;
-
-    [Header("Điều khiển")]
-    [Tooltip("Phím bật/tắt minimap.")]
-    [SerializeField] private Key _toggleKey = Key.M;
+    [Tooltip("Khoảng cách từ mép khung tới biểu tượng được ghim (boss, hàng thả dù ngoài tầm).")]
+    [SerializeField] private float _edgePadding = 8f;
 
     private readonly List<Image> _enemyIcons = new List<Image>();
     private readonly List<Image> _barrelIcons = new List<Image>();
@@ -44,81 +58,139 @@ public class Minimap : MonoBehaviour
     private Camera _camera;
     private AirdropManager _airdrop;
     private bool _airdropSearched;
-    private bool _visible = true;
+    private Mode _mode;
+
+    // Phép đổi toạ độ của frame hiện tại: mapPos = (world - _centre) * _scale
+    private Vector2 _centre;
+    private float _scale;
+    private Vector2 _half;   // nửa kích thước khung (pixel), dùng để ẩn / ghim biểu tượng ngoài tầm
+
+    public Mode CurrentMode => _mode;
 
     private void Awake()
     {
         if (_iconLayer == null) _iconLayer = _mapArea;
         if (_group == null) _group = GetComponent<CanvasGroup>();
+        _mode = _startMode;
 
-        // Mũi tên người chơi: dùng sprite có sẵn của hệ airdrop nếu prefab chưa gán sprite.
+        // Mũi tên người chơi: dùng sprite có sẵn của hệ airdrop nếu chưa gán sprite.
         if (_playerIcon != null && _playerIcon.sprite == null)
             _playerIcon.sprite = AirdropSprites.Arrow;
+    }
+
+    /// Đổi chế độ từ code (ví dụ nút trong menu Settings).
+    public void SetMode(Mode mode)
+    {
+        _mode = mode;
     }
 
     private void LateUpdate()
     {
         HandleToggle();
 
-        if (_group != null)
-            _group.alpha = (_visible && !GameManager.IsGameOver) ? 1f : 0f;
+        bool visible = _mode != Mode.Hidden && !GameManager.IsGameOver;
+        if (_group != null) _group.alpha = visible ? 1f : 0f;
+        if (!visible || _mapArea == null || _iconLayer == null) return;
 
-        if (!_visible || _mapArea == null || _iconLayer == null) return;
-
+        FindPlayer();
         GetBounds(out Vector2 min, out Vector2 max);
+        SetupTransform(min, max);
 
-        UpdatePlayer(min, max);
-        UpdateViewFrame(min, max);
-        UpdateEnemies(min, max);
-        UpdateBarrels(min, max);
-        UpdateDrop(min, max);
+        UpdateMapImage(min, max);
+        UpdatePlayer();
+        UpdateViewFrame();
+        UpdateEnemies();
+        UpdateBarrels();
+        UpdateDrop();
     }
 
-    // ---------- Từng loại biểu tượng ----------
+    // ---------- Đổi toạ độ ----------
 
-    private void UpdatePlayer(Vector2 min, Vector2 max)
+    private void SetupTransform(Vector2 min, Vector2 max)
+    {
+        Vector2 area = _mapArea.rect.size;
+        Vector2 arena = max - min;
+        _half = area * 0.5f;
+
+        if (_mode == Mode.Follow)
+        {
+            _scale = Mathf.Min(area.x, area.y) / _followViewSize;
+            _centre = _player != null ? (Vector2)_player.position : (min + max) * 0.5f;
+        }
+        else
+        {
+            // Full: thu cả đấu trường vừa khung (giữ đúng tỉ lệ, chừa viền tối hai bên).
+            _scale = Mathf.Min(area.x / arena.x, area.y / arena.y);
+            _centre = (min + max) * 0.5f;
+        }
+    }
+
+    private Vector2 ToMap(Vector2 world)
+    {
+        return (world - _centre) * _scale;
+    }
+
+    private bool InsideView(Vector2 mapPos, float margin)
+    {
+        return Mathf.Abs(mapPos.x) <= _half.x + margin && Mathf.Abs(mapPos.y) <= _half.y + margin;
+    }
+
+    /// Ghim điểm ngoài khung vào mép khung, giữ nguyên hướng từ tâm.
+    private Vector2 PinToEdge(Vector2 mapPos)
+    {
+        float hx = Mathf.Max(1f, _half.x - _edgePadding);
+        float hy = Mathf.Max(1f, _half.y - _edgePadding);
+        float k = Mathf.Max(Mathf.Abs(mapPos.x) / hx, Mathf.Abs(mapPos.y) / hy);
+        return k > 1f ? mapPos / k : mapPos;
+    }
+
+    // ---------- Từng thành phần ----------
+
+    private void UpdateMapImage(Vector2 min, Vector2 max)
+    {
+        if (_mapImage == null) return;
+        _mapImage.sizeDelta = (max - min) * _scale;
+        _mapImage.anchoredPosition = ToMap((min + max) * 0.5f);
+    }
+
+    private void FindPlayer()
+    {
+        if (_player != null) return;
+        PlayerMovement pm = FindFirstObjectByType<PlayerMovement>();
+        if (pm != null) _player = pm.transform;
+    }
+
+    private void UpdatePlayer()
     {
         if (_playerIcon == null) return;
-
-        if (_player == null)
-        {
-            PlayerMovement pm = FindFirstObjectByType<PlayerMovement>();
-            if (pm != null) _player = pm.transform;
-        }
 
         bool show = _player != null && _player.gameObject.activeInHierarchy;
         _playerIcon.enabled = show;
         if (!show) return;
 
         RectTransform rt = _playerIcon.rectTransform;
-        rt.anchoredPosition = WorldToMap(_player.position, min, max);
+        rt.anchoredPosition = ToMap(_player.position);
         // Player nhìn theo transform.up, còn sprite mũi tên chỉ sang phải (+x) => cộng 90 độ.
         rt.localRotation = Quaternion.Euler(0f, 0f, _player.eulerAngles.z + 90f);
-        rt.SetAsLastSibling(); // luôn nằm trên các chấm quái
+        rt.SetAsLastSibling(); // luôn nằm trên các chấm khác
     }
 
-    private void UpdateViewFrame(Vector2 min, Vector2 max)
+    private void UpdateViewFrame()
     {
         if (_viewFrame == null) return;
-        if (_camera == null) _camera = Camera.main;
-        if (_camera == null || !_camera.orthographic)
-        {
-            _viewFrame.gameObject.SetActive(false);
-            return;
-        }
 
-        _viewFrame.gameObject.SetActive(true);
+        if (_camera == null) _camera = Camera.main;
+        bool show = _mode == Mode.Full && _camera != null && _camera.orthographic;
+        _viewFrame.gameObject.SetActive(show);
+        if (!show) return;
 
         float worldH = _camera.orthographicSize * 2f;
         float worldW = worldH * _camera.aspect;
-        Vector2 mapSize = _iconLayer.rect.size;
-        Vector2 arena = max - min;
-
-        _viewFrame.anchoredPosition = WorldToMap(_camera.transform.position, min, max);
-        _viewFrame.sizeDelta = new Vector2(worldW / arena.x * mapSize.x, worldH / arena.y * mapSize.y);
+        _viewFrame.anchoredPosition = ToMap(_camera.transform.position);
+        _viewFrame.sizeDelta = new Vector2(worldW, worldH) * _scale;
     }
 
-    private void UpdateEnemies(Vector2 min, Vector2 max)
+    private void UpdateEnemies()
     {
         List<EnemyWaveMember> enemies = EnemyWaveMember.Active;
         int used = 0;
@@ -129,22 +201,29 @@ public class Minimap : MonoBehaviour
             EnemyWaveMember e = enemies[i];
             if (e == null || !e.IsAlive) continue;
 
-            Image icon = GetIcon(_enemyIcons, used++, "Enemy");
             bool boss = e.IsBoss;
+            Vector2 pos = ToMap(e.transform.position);
+
+            if (!InsideView(pos, 0f))
+            {
+                if (!boss) continue;      // quái thường ngoài tầm: không vẽ cho đỡ rối
+                pos = PinToEdge(pos);     // boss ngoài tầm: ghim ở mép để chỉ hướng
+            }
+
+            Image icon = GetIcon(_enemyIcons, used++, "Enemy");
             Color c = boss ? _bossColor : _enemyColor;
             if (boss) c.a *= blink;
             icon.color = c;
 
             float s = boss ? _bossSize : _enemySize;
-            RectTransform rt = icon.rectTransform;
-            rt.sizeDelta = new Vector2(s, s);
-            rt.anchoredPosition = WorldToMap(e.transform.position, min, max);
+            icon.rectTransform.sizeDelta = new Vector2(s, s);
+            icon.rectTransform.anchoredPosition = pos;
         }
 
         HideRest(_enemyIcons, used);
     }
 
-    private void UpdateBarrels(Vector2 min, Vector2 max)
+    private void UpdateBarrels()
     {
         List<ExplosiveBarrel> barrels = ExplosiveBarrel.All;
         int used = 0;
@@ -154,16 +233,19 @@ public class Minimap : MonoBehaviour
             ExplosiveBarrel b = barrels[i];
             if (b == null || b.IsExploded || !b.gameObject.activeInHierarchy) continue;
 
+            Vector2 pos = ToMap(b.transform.position);
+            if (!InsideView(pos, _barrelSize)) continue;
+
             Image icon = GetIcon(_barrelIcons, used++, "Barrel");
             icon.color = _barrelColor;
             icon.rectTransform.sizeDelta = new Vector2(_barrelSize, _barrelSize);
-            icon.rectTransform.anchoredPosition = WorldToMap(b.transform.position, min, max);
+            icon.rectTransform.anchoredPosition = pos;
         }
 
         HideRest(_barrelIcons, used);
     }
 
-    private void UpdateDrop(Vector2 min, Vector2 max)
+    private void UpdateDrop()
     {
         if (!_airdropSearched)
         {
@@ -181,11 +263,14 @@ public class Minimap : MonoBehaviour
 
         if (_dropIcon == null) _dropIcon = CreateIcon("Airdrop");
 
+        Vector2 pos = ToMap(point);
+        if (!InsideView(pos, 0f)) pos = PinToEdge(pos);
+
         _dropIcon.enabled = true;
         float pulse = 1f + 0.25f * Mathf.Sin(Time.unscaledTime * 5f);
         _dropIcon.color = _dropColor;
         _dropIcon.rectTransform.sizeDelta = Vector2.one * (_dropSize * pulse);
-        _dropIcon.rectTransform.anchoredPosition = WorldToMap(point, min, max);
+        _dropIcon.rectTransform.anchoredPosition = pos;
     }
 
     // ---------- Tiện ích ----------
@@ -193,8 +278,14 @@ public class Minimap : MonoBehaviour
     private void HandleToggle()
     {
         Keyboard kb = Keyboard.current;
-        if (kb != null && _toggleKey != Key.None && kb[_toggleKey].wasPressedThisFrame)
-            _visible = !_visible;
+        if (kb == null || _toggleKey == Key.None || !kb[_toggleKey].wasPressedThisFrame) return;
+
+        _mode = _mode switch
+        {
+            Mode.Follow => Mode.Full,
+            Mode.Full => Mode.Hidden,
+            _ => Mode.Follow
+        };
     }
 
     private static void GetBounds(out Vector2 min, out Vector2 max)
@@ -211,17 +302,6 @@ public class Minimap : MonoBehaviour
             min = new Vector2(-10.8f, -16.2f);
             max = new Vector2(10.8f, 16.2f);
         }
-    }
-
-    /// Đổi toạ độ world sang toạ độ trong lớp biểu tượng (gốc ở giữa map).
-    private Vector2 WorldToMap(Vector3 world, Vector2 min, Vector2 max)
-    {
-        Vector2 size = max - min;
-        float nx = Mathf.Clamp01((world.x - min.x) / size.x);
-        float ny = Mathf.Clamp01((world.y - min.y) / size.y);
-
-        Rect r = _iconLayer.rect;
-        return new Vector2(r.xMin + nx * r.width, r.yMin + ny * r.height);
     }
 
     private Image GetIcon(List<Image> list, int index, string label)

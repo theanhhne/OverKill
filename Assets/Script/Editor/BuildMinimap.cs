@@ -6,15 +6,15 @@ using UnityEngine.UI;
 using static UIBuildKit;
 
 /// Menu: Tools/UI/Build Minimap  /  Tools/UI/Remove Minimap
-/// Dựng khung minimap ở góc dưới bên phải Canvas của scene đang mở (scene Game) và nối mọi field
+/// Dựng khung minimap vuông ở góc dưới bên phải Canvas HUD của scene đang mở (scene Game) và nối mọi field
 /// của script Minimap. Nếu chưa có ảnh map thì tự chạy OverKill > Bake Minimap trước.
 /// Chạy lại sẽ xoá khung cũ và dựng lại. Nhớ lưu scene (Ctrl+S) sau khi dựng.
 public static class BuildMinimap
 {
     private const string ObjectName = "Minimap";
 
-    // Kích thước vùng map (pixel theo Canvas Scaler 1920x1080). Đấu trường tỉ lệ 2:3 nên khung dọc.
-    private const float MapWidth = 180f;
+    // Cạnh vùng map vuông (pixel theo Canvas Scaler 1920x1080).
+    private const float MapSize = 180f;
     private const float Padding = 10f;
     private const float Margin = 24f;
 
@@ -51,10 +51,6 @@ public static class BuildMinimap
         // Xoá bản cũ (chạy lại để dựng lại).
         RemoveExisting();
 
-        ArenaBounds arena = Object.FindFirstObjectByType<ArenaBounds>();
-        Vector2 arenaSize = arena != null ? arena.Max - arena.Min : new Vector2(21.6f, 32.4f);
-        float mapHeight = MapWidth * arenaSize.y / arenaSize.x;
-
         // Gốc: neo góc dưới bên phải.
         GameObject rootGo = new GameObject(ObjectName, typeof(RectTransform), typeof(CanvasGroup), typeof(Minimap));
         Undo.RegisterCreatedObjectUndo(rootGo, "Build Minimap");
@@ -65,7 +61,7 @@ public static class BuildMinimap
         root.anchorMin = root.anchorMax = new Vector2(1f, 0f);
         root.pivot = new Vector2(1f, 0f);
         root.anchoredPosition = new Vector2(-Margin, Margin);
-        root.sizeDelta = new Vector2(MapWidth + Padding * 2f, mapHeight + Padding * 2f);
+        root.sizeDelta = new Vector2(MapSize + Padding * 2f, MapSize + Padding * 2f);
 
         CanvasGroup group = rootGo.GetComponent<CanvasGroup>();
         group.interactable = false;
@@ -77,11 +73,18 @@ public static class BuildMinimap
         Image frameImg = AddImage(frame, panelSprite, Color.white, true);
         if (panelSprite == null) frameImg.color = new Color(0.16f, 0.11f, 0.09f, 0.9f);
 
-        // Vùng map (cắt mọi thứ tràn ra ngoài)
+        // Vùng map vuông: nền tối (phần ngoài đấu trường) + cắt mọi thứ tràn ra ngoài.
         RectTransform mapArea = Child("MapArea", root);
         Fill(mapArea, Padding);
         mapArea.gameObject.AddComponent<RectMask2D>();
-        Image mapImg = AddImage(mapArea, mapSprite, Color.white, false);
+        AddImage(mapArea, null, new Color(0.06f, 0.05f, 0.045f, 1f), false);
+
+        // Ảnh map: Minimap tự đặt kích thước / vị trí mỗi frame theo chế độ.
+        RectTransform mapImage = Child("MapImage", mapArea);
+        mapImage.anchorMin = mapImage.anchorMax = new Vector2(0.5f, 0.5f);
+        mapImage.pivot = new Vector2(0.5f, 0.5f);
+        mapImage.sizeDelta = new Vector2(MapSize, MapSize);
+        Image mapImg = AddImage(mapImage, mapSprite, Color.white, false);
         mapImg.preserveAspect = false;
 
         // Lớp biểu tượng phủ kín vùng map, gốc toạ độ ở giữa.
@@ -109,6 +112,7 @@ public static class BuildMinimap
         Minimap minimap = rootGo.GetComponent<Minimap>();
         SerializedObject so = new SerializedObject(minimap);
         SetRef(so, "_mapArea", mapArea);
+        SetRef(so, "_mapImage", mapImage);
         SetRef(so, "_iconLayer", icons);
         SetRef(so, "_playerIcon", playerImg);
         SetRef(so, "_viewFrame", view);
@@ -121,7 +125,7 @@ public static class BuildMinimap
         if (missing.Count > 0)
             Debug.LogWarning("[Minimap] Thiếu sprite khung: " + string.Join(", ", missing) + ". Đã dùng nền màu thay thế.");
 
-        Debug.Log("[Minimap] Đã dựng minimap ở góc dưới bên phải (phím M để ẩn/hiện khi chơi). Nhớ lưu scene (Ctrl+S).");
+        Debug.Log("[Minimap] Đã dựng minimap vuông ở góc dưới bên phải (phím M: theo người chơi / cả map / ẩn). Nhớ lưu scene (Ctrl+S).");
     }
 
     [MenuItem("Tools/UI/Remove Minimap")]
