@@ -105,6 +105,20 @@ public class AirdropManager : MonoBehaviour
     private float _indicatorHideAt;
     private GameObject _trackedWeapon;
 
+    /// Cho Minimap: vị trí hàng thả dù đang chờ người chơi (máy bay đang tới điểm thả,
+    /// hoặc súng đã rơi xuống mà chưa ai nhặt). false nếu không có đợt thả nào.
+    public bool TryGetActiveDrop(out Vector2 point)
+    {
+        if (_trackedWeapon != null)
+        {
+            point = _trackedWeapon.transform.position;
+            return true;
+        }
+
+        point = _indicatorTarget;
+        return _indicator == IndicatorState.Inbound;
+    }
+
     // ------------------------------------------------------------------ lifecycle
 
     private void Awake()
