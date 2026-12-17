@@ -82,6 +82,8 @@ public class WaveManager : MonoBehaviour
     private int aliveEnemies;
     private bool waitingForNextWave;
     private bool bossSpawned;
+    private bool ready;     // đã qua ValidateSpawners
+    private bool started;   // đã bắt đầu wave đầu tiên (hoặc đã nhảy wave)
 
     // Đếm để đảm bảo mỗi wave sinh đủ số quái theo kế hoạch.
     private int expectedThisWave;
@@ -90,6 +92,7 @@ public class WaveManager : MonoBehaviour
     private void Start()
     {
         if (!ValidateSpawners()) return;
+        ready = true;
         StartNextWave();
     }
 
@@ -194,8 +197,11 @@ public class WaveManager : MonoBehaviour
 
     private void StartNextWave()
     {
-        if (currentWave == 0)
+        if (!started)
+        {
+            started = true;
             currentWave = startingWave - 1;
+        }
 
         currentWave++;
 
@@ -224,6 +230,54 @@ public class WaveManager : MonoBehaviour
 
         expectedThisWave = normalCount + strongCount + specialCount;
         RefreshRemainingUI();
+    }
+
+    // ---------- Debug: nhảy tới wave bất kỳ ----------
+
+    /// Dọn sạch quái + spawner của wave hiện tại rồi bắt đầu thẳng wave `wave`.
+    /// Dùng cho tool test (WaveDebugTool). Không ảnh hưởng gameplay thường.
+    public void JumpToWave(int wave)
+    {
+        if (!ready)
+        {
+            Debug.LogWarning("WaveManager chưa sẵn sàng (spawner cấu hình lỗi), không nhảy wave được.", this);
+            return;
+        }
+
+        wave = Mathf.Max(1, wave);
+
+        // Dừng coroutine chờ wave kế tiếp (nếu đang chờ giữa 2 wave).
+        StopAllCoroutines();
+        waitingForNextWave = false;
+
+        // Dừng mọi spawner.
+        StopAll(normalSpawners);
+        StopAll(strongMobSpawners);
+        if (bossSpawner != null) bossSpawner.StopSpawning();
+        if (specialRules != null)
+        {
+            foreach (SpecialEnemyRule rule in specialRules)
+                if (RuleUsable(rule)) StopAll(rule.spawners);
+        }
+
+        // Xoá toàn bộ quái đang sống. Destroy không gọi OnDied nên không cộng điểm / rơi coin.
+        EnemyWaveMember[] members = FindObjectsByType<EnemyWaveMember>(FindObjectsSortMode.None);
+        foreach (EnemyWaveMember m in members)
+            if (m != null) Destroy(m.gameObject);
+
+        aliveEnemies = 0;
+        started = true;
+        currentWave = wave - 1;   // StartNextWave sẽ ++ thành đúng `wave`
+
+        Debug.Log($"[Debug] Nhảy tới Wave {wave}");
+        StartNextWave();
+    }
+
+    private static void StopAll(EnemySpawner[] spawners)
+    {
+        if (spawners == null) return;
+        foreach (EnemySpawner s in spawners)
+            if (s != null) s.StopSpawning();
     }
 
     // ---------- Special Enemy Rules ----------
