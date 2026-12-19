@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.04.00">
 	<object class="Event" id="{9debe91a-9afc-421f-bd9c-4bc236124903}">
 		<property name="name">
-			<value>reload-gun-sound_CpHCnmK</value>
+			<value>reload</value>
 		</property>
 		<property name="outputFormat">
 			<value>1</value>

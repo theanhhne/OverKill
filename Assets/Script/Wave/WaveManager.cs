@@ -246,8 +246,9 @@ public class WaveManager : MonoBehaviour
 
         wave = Mathf.Max(1, wave);
 
-        // Dừng coroutine chờ wave kế tiếp (nếu đang chờ giữa 2 wave).
+        // Dừng coroutine chờ wave kế tiếp (nếu đang chờ giữa 2 wave), kể cả màn chọn perk đang mở.
         StopAllCoroutines();
+        if (PerkManager.Instance != null) PerkManager.Instance.CancelChoice();
         waitingForNextWave = false;
 
         // Dừng mọi spawner.
@@ -505,6 +506,11 @@ public class WaveManager : MonoBehaviour
         {
             Debug.Log($"Wave {currentWave} completed!");
         }
+
+        // Chọn perk (nếu scene có PerkManager). Game dừng trong lúc chọn, nên đặt trước khoảng nghỉ.
+        PerkManager perks = PerkManager.Instance;
+        if (perks != null)
+            yield return perks.OfferAfterWave(currentWave, IsBossWave(currentWave));
 
         yield return new WaitForSeconds(timeBetweenWaves);
 

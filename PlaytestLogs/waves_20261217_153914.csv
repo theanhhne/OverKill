@@ -1,0 +1,5 @@
+job,persona,run_no,wave,is_boss,clear_time_s,hp_start,hp_end,dmg_taken,ammo_start,ammo_end,ammo_min,enemies_total,peak_alive,died
+1,Aggressive,1,1,0,56.8,100.0,70.0,30.0,40,13,8,17,9,0
+1,Aggressive,1,2,0,240.0,70.0,40.0,30.0,13,40,7,20,15,0
+2,Kiter,1,1,0,60.3,100.0,100.0,0.0,40,21,0,17,9,0
+2,Kiter,1,2,0,240.0,100.0,70.0,30.0,21,0,0,20,12,0

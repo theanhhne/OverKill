@@ -15,7 +15,7 @@ public class PlayerMovement : MonoBehaviour
     [Tooltip("Khoảng cách giữ lại giữa người chơi và mép ArenaBounds (đơn vị world).")]
     private float _boundsPadding = 0.6f;
 
-    [Header("Dash (phím Left Shift)")]
+    [Header("Dash (phím Space)")]
     [SerializeField]
     private bool _dashEnabled = true;
 
@@ -30,6 +30,11 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField]
     [Tooltip("Hồi chiêu tính từ lúc bắt đầu lướt (giây).")]
     private float _dashCooldown = 1.5f;
+
+    // Thời gian hồi dash thật: (gốc + nâng cấp DASH) x perk "Quick Dash".
+    // Không bao giờ ngắn hơn thời gian lướt, để không dash liên tục được.
+    private float DashCooldown =>
+        Mathf.Max(_dashDuration, (_dashCooldown + PlayerStats.DashCooldownBonus) * PlayerStats.DashCooldownMultiplier);
 
     [SerializeField]
     [Tooltip("Thời gian bất tử kéo dài thêm sau khi lướt xong (giây).")]
@@ -69,8 +74,9 @@ public class PlayerMovement : MonoBehaviour
     {
         get
         {
-            if (_dashCooldown <= 0f || Time.time >= _nextDashTime) return 1f;
-            return Mathf.Clamp01(1f - (_nextDashTime - Time.time) / _dashCooldown);
+            float cooldown = DashCooldown;
+            if (cooldown <= 0f || Time.time >= _nextDashTime) return 1f;
+            return Mathf.Clamp01(1f - (_nextDashTime - Time.time) / cooldown);
         }
     }
 
@@ -140,7 +146,7 @@ public class PlayerMovement : MonoBehaviour
 
         Vector2 moveDirection = _smoothedMovementInput;
 
-_rigidbody.linearVelocity = moveDirection * (_speed * _speedMultiplier);
+_rigidbody.linearVelocity = moveDirection * (_speed * _speedMultiplier * PlayerStats.MoveSpeedMultiplier);
 
         ConstrainToArena();
     }
@@ -205,6 +211,12 @@ _rigidbody.linearVelocity = moveDirection * (_speed * _speedMultiplier);
             return;
         }
 
+        // Game đang dừng (Pause, pop-up booster, chọn perk): Space dùng để đóng pop-up, không được lướt.
+        if (Mathf.Approximately(Time.timeScale, 0f))
+        {
+            return;
+        }
+
         Vector2 direction = BotControlled ? BotMove : _movementInput;
 
         // Đứng yên thì lướt về phía đang ngắm.
@@ -221,7 +233,7 @@ _rigidbody.linearVelocity = moveDirection * (_speed * _speedMultiplier);
         _dashDirection = direction.normalized;
         _isDashing = true;
         _dashEndTime = Time.time + _dashDuration;
-        _nextDashTime = Time.time + Mathf.Max(_dashCooldown, _dashDuration);
+        _nextDashTime = Time.time + Mathf.Max(DashCooldown, _dashDuration);
         _nextAfterimageTime = 0f;
 
         // Bất tử trong lúc lướt (cộng thêm một chút).

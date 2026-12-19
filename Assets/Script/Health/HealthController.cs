@@ -21,6 +21,10 @@ public class HealthController : MonoBehaviour
     public bool IsInvincible { get; set; }
 
     public UnityEvent OnDied;
+
+    /// Gọi khi máu vừa về 0, TRƯỚC khi báo OnDied. Trả true = đã cứu (vd perk Second Wind hồi máu), không chết.
+    /// Dùng cho người chơi; quái để trống.
+    public System.Func<bool> TryPreventDeath;
     public UnityEvent OnDamaged;
     public UnityEvent OnHealthChanged;
 
@@ -52,7 +56,7 @@ public class HealthController : MonoBehaviour
         OnDamaged?.Invoke();
 
         if (_currentHealth <= 0f)
-            OnDied?.Invoke();
+            Die();
     }
 
     /// Sát thương từ môi trường (vùng nguy hiểm...). Khác TakeDamage: KHÔNG gọi OnDamaged,
@@ -69,7 +73,7 @@ public class HealthController : MonoBehaviour
         OnHealthChanged?.Invoke();
 
         if (_currentHealth <= 0f)
-            OnDied?.Invoke();
+            Die();
     }
 
     private void ShowDamagePopup(float damageAmount)
@@ -92,6 +96,35 @@ public class HealthController : MonoBehaviour
 
             DamagePopupSpawner.Instance.Spawn(spawnPosition, damageAmount);
         }
+    }
+
+    private void Die()
+    {
+        if (TryPreventDeath != null && TryPreventDeath())
+        {
+            OnHealthChanged?.Invoke();
+            return;
+        }
+
+        OnDied?.Invoke();
+    }
+
+    /// Hồi sinh với một phần máu tối đa (0..1). Dùng cho perk Second Wind.
+    public void ReviveTo(float fraction)
+    {
+        _currentHealth = Mathf.Max(1f, _maximumHealth * Mathf.Clamp01(fraction));
+        OnHealthChanged?.Invoke();
+    }
+
+    /// Perk "Vitality": tăng máu tối đa, và hồi đúng chừng đó máu nếu heal = true.
+    /// Khác SetMaxHealth: không hồi đầy máu.
+    public void AddMaxHealth(float amount, bool heal)
+    {
+        if (amount <= 0f) return;
+
+        _maximumHealth += amount;
+        if (heal) _currentHealth = Mathf.Min(_currentHealth + amount, _maximumHealth);
+        OnHealthChanged?.Invoke();
     }
 
     public void AddHealth(float amountToAdd)

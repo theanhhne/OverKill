@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be0fc86084af334986846d26e716b5d, type: 3}
+  m_Name: Perk_Piercing
+  m_EditorClassIdentifier: Assembly-CSharp::PerkDefinition
+  id: piercing
+  displayName: PIERCING
+  description: 'Bullets pass through
+
+    +{value} more enemy'
+  icon: {fileID: -2346302928887187388, guid: 49ac36e1ea50ff1478a6ebe4bc376307, type: 3}
+  rarity: 1
+  maxLevel: 3
+  weight: 1
+  effect: 7
+  valuePerLevel: 1

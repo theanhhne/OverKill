@@ -168,7 +168,7 @@ public class RocketProjectile : MonoBehaviour, IPoolable
 
         Vector2 center = transform.position;
         float radius = _weapon.explosionRadius;
-        float baseDamage = _weapon.damage + PlayerStats.DamageBonus * WeaponData.UpgradeScale(_weapon);
+        float baseDamage = (_weapon.damage + PlayerStats.DamageBonus * WeaponData.UpgradeScale(_weapon)) * PlayerStats.DamageMultiplier;
 
         Collider2D[] cols = Physics2D.OverlapCircleAll(center, radius);
         HashSet<EnemyMovement> done = new HashSet<EnemyMovement>();
@@ -201,7 +201,7 @@ public class RocketProjectile : MonoBehaviour, IPoolable
             em.ApplyKnockback(away, _weapon.knockback * falloff);
 
             HealthController health = c.GetComponent<HealthController>();
-            if (health != null) health.TakeDamage(baseDamage * falloff);
+            if (health != null) health.TakeDamage(PerkCombat.RollCrit(baseDamage * falloff));
 
             if (_weapon.hitSparks)
                 WeaponVFX.Burst(c.transform.position, _weapon.color, 4, 4f, 0.25f, 0.12f, away.normalized, 120f);

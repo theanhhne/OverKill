@@ -71,6 +71,17 @@ public static class GameVolume
         }
     }
 
+    // ---------------- Tạm dừng âm thanh gameplay (Pause, màn chọn perk) ----------------
+    /// Tạm dừng / chạy tiếp bus SFX. Bus UI và Music không bị ảnh hưởng, nên tiếng bấm nút và nhạc vẫn phát.
+    /// Không làm gì nếu FMOD chưa chạy hoặc đã tắt (vd lúc thoát Play mode), nên gọi trong OnDestroy vẫn an toàn.
+    public static void SetGameplaySfxPaused(bool paused)
+    {
+        if (!RuntimeManager.IsInitialized) return;
+
+        if (RuntimeManager.StudioSystem.getBus(SfxBus, out FMOD.Studio.Bus bus) == FMOD.RESULT.OK)
+            bus.setPaused(paused);
+    }
+
     public static void ApplyAll()
     {
         Set(MusicBus, Load(MusicBus), false);

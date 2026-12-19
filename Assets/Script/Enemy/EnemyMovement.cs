@@ -109,23 +109,31 @@ public class EnemyMovement : MonoBehaviour
         }
     }
 
-    // Enemy bật lại khi ra ngoài ArenaBounds và đang đi ra xa. Enemy spawn bên ngoài biên
-    // (spawner đặt ngoài map) vẫn đi vào bình thường vì hướng của chúng đang quay vào trong.
+    // Quay đầu SỚM khi đi lang thang tới gần mép ArenaBounds (trước khi chạm biên),
+    // để quái không dồn cục / trượt dọc mép. Việc chặn cứng không cho ra ngoài do StayInArena lo.
+    private const float TurnBackMargin = 1.5f;
+    private StayInArena _stayInArena;
+
     private void HandleEnemyOutOfBounds()
     {
         ArenaBounds arena = ArenaBounds.Instance;
         if (arena == null) return;
 
+        if (_stayInArena == null) _stayInArena = GetComponent<StayInArena>();   // gắn sau Awake nên lấy lười
+        float inset = (_stayInArena != null ? _stayInArena.Padding : 0f) + TurnBackMargin;
+        Vector2 min = arena.Min + Vector2.one * inset;
+        Vector2 max = arena.Max - Vector2.one * inset;
+
         Vector2 position = transform.position;
 
-        if ((position.x < arena.Min.x && _targetDirection.x < 0f) ||
-            (position.x > arena.Max.x && _targetDirection.x > 0f))
+        if ((position.x < min.x && _targetDirection.x < 0f) ||
+            (position.x > max.x && _targetDirection.x > 0f))
         {
             _targetDirection = new Vector2(-_targetDirection.x, _targetDirection.y);
         }
 
-        if ((position.y < arena.Min.y && _targetDirection.y < 0f) ||
-            (position.y > arena.Max.y && _targetDirection.y > 0f))
+        if ((position.y < min.y && _targetDirection.y < 0f) ||
+            (position.y > max.y && _targetDirection.y > 0f))
         {
             _targetDirection = new Vector2(_targetDirection.x, -_targetDirection.y);
         }

@@ -8,6 +8,9 @@ public class EnemyWaveMember : MonoBehaviour
     /// thay vì quét cả scene bằng FindObjectsByType mỗi frame.
     public static readonly List<EnemyWaveMember> Active = new List<EnemyWaveMember>();
 
+    /// Bắn ra mỗi khi một quái chết (dùng cho perk Lifesteal, Corpse Blast...).
+    public static event System.Action<EnemyWaveMember> AnyDied;
+
     /// true nếu là boss (prefab tên có chữ "Boss").
     public bool IsBoss { get; private set; }
 
@@ -21,6 +24,10 @@ public class EnemyWaveMember : MonoBehaviour
     private void Awake()
     {
         IsBoss = name.IndexOf("boss", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
+        // Mọi loại quái đều không được ra khỏi đấu trường (kể cả khi bị đẩy lùi / đang lao).
+        if (GetComponent<StayInArena>() == null && GetComponent<Rigidbody2D>() != null)
+            gameObject.AddComponent<StayInArena>();
         healthController = GetComponent<HealthController>();
 
         if (healthController == null)
@@ -42,6 +49,7 @@ public class EnemyWaveMember : MonoBehaviour
         if (reportedDeath) return;
 
         reportedDeath = true;
+        AnyDied?.Invoke(this);
 
         if (waveManager != null)
         {
@@ -63,6 +71,7 @@ public class EnemyWaveMember : MonoBehaviour
     private static void ResetStatics()
     {
         Active.Clear();
+        AnyDied = null;
     }
 
     private void OnDestroy()

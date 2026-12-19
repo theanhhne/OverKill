@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be0fc86084af334986846d26e716b5d, type: 3}
+  m_Name: Perk_SecondWind
+  m_EditorClassIdentifier: Assembly-CSharp::PerkDefinition
+  id: second_wind
+  displayName: SECOND WIND
+  description: 'Revive once
+
+    with {value}% HP'
+  icon: {fileID: 5536236300683709334, guid: 2ac8bd178327fe14ba0c8f96823a416c, type: 3}
+  rarity: 2
+  maxLevel: 1
+  weight: 1
+  effect: 13
+  valuePerLevel: 50

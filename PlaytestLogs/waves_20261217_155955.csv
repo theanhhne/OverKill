@@ -1,0 +1,2 @@
+job,persona,run_no,wave,is_boss,clear_time_s,hp_start,hp_end,dmg_taken,ammo_start,ammo_end,ammo_min,enemies_total,peak_alive,died
+1,Aggressive,1,1,0,139.8,100.0,100.0,0.0,40,2,0,17,14,0

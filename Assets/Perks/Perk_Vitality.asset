@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be0fc86084af334986846d26e716b5d, type: 3}
+  m_Name: Perk_Vitality
+  m_EditorClassIdentifier: Assembly-CSharp::PerkDefinition
+  id: vitality
+  displayName: VITALITY
+  description: '+{value} max HP
+
+    and heal {value} HP'
+  icon: {fileID: -581497154573437057, guid: cadfa65dcab842a20ff3bb024ad8e033, type: 3}
+  rarity: 0
+  maxLevel: 5
+  weight: 1
+  effect: 3
+  valuePerLevel: 20

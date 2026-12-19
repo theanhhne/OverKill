@@ -22,6 +22,7 @@ public class PauseMenu : MonoBehaviour
     private void Awake()
     {
         Time.timeScale = 1f;
+        SetGameplaySfxPaused(false);   // vào scene nào cũng chắc chắn SFX đang chạy
         isPaused = false;
         isLoadingScene = false;
 
@@ -51,6 +52,7 @@ public class PauseMenu : MonoBehaviour
 {
     if (GameManager.IsGameOver) return;
     if (BoosterPopupUI.IsOpen) return;   // đang hiện pop-up booster
+    if (PerkManager.IsChoosing) return;  // đang chọn perk (đã tạm dừng game)
     if (isPaused || isLoadingScene)
         return;
 
@@ -63,6 +65,7 @@ public class PauseMenu : MonoBehaviour
         actionPanel.SetActive(true);
 
     Time.timeScale = 0f;
+    SetGameplaySfxPaused(true);
 }
 
     // Đóng menu và tiếp tục chơi
@@ -80,6 +83,7 @@ public class PauseMenu : MonoBehaviour
             pausePanel.SetActive(false);
 
         Time.timeScale = 1f;
+        SetGameplaySfxPaused(false);
     }
 
     // Hiện bảng Resume, Restart, Home
@@ -106,6 +110,7 @@ public class PauseMenu : MonoBehaviour
 
         isLoadingScene = true;
         Time.timeScale = 1f;
+        SetGameplaySfxPaused(false);
 
         SceneManager.LoadScene(
             SceneManager.GetActiveScene().buildIndex
@@ -128,6 +133,7 @@ public class PauseMenu : MonoBehaviour
 
         isLoadingScene = true;
         Time.timeScale = 1f;
+        SetGameplaySfxPaused(false);
 
         sceneController.LoadScene(mainMenuSceneName);
     }
@@ -148,5 +154,8 @@ public class PauseMenu : MonoBehaviour
     private void OnDestroy()
     {
         Time.timeScale = 1f;
+        SetGameplaySfxPaused(false);
     }
+
+    private static void SetGameplaySfxPaused(bool paused) => GameVolume.SetGameplaySfxPaused(paused);
 }

@@ -346,7 +346,7 @@ public class TutorialManager : MonoBehaviour
                 break;
             case Tip.Hazard:
                 title = "HAZARD";
-                message = "Vùng đỏ sắp gây sát thương! Chạy ra khỏi vòng tròn trước khi nó bật, hoặc bấm Left Shift để lướt qua.";
+                message = "Vùng đỏ sắp gây sát thương! Chạy ra khỏi vòng tròn trước khi nó bật, hoặc bấm Space để lướt qua.";
                 timeout = hazardTipTimeout;
                 break;
             default:

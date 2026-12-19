@@ -5,7 +5,7 @@
 			<value>NewBest</value>
 		</property>
 		<property name="outputFormat">
-			<value>2</value>
+			<value>0</value>
 		</property>
 		<relationship name="folder">
 			<destination>{f99ffc3f-b447-40ee-8922-2288979ee537}</destination>
@@ -53,7 +53,7 @@
 			<destination>{9c6aef6d-1367-4df0-8ac8-0c5fb85811e8}</destination>
 		</relationship>
 		<relationship name="output">
-			<destination>{370ad99d-8e20-40e7-9760-59b334193087}</destination>
+			<destination>{0a9e1502-ed12-4ee4-81ce-74f522706177}</destination>
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{e2ef972a-a0de-4029-a3c1-220048924441}">
@@ -117,7 +117,6 @@
 	<object class="MixerBusEffectChain" id="{160428f8-a2a2-49b6-93fc-3420e5c42bf0}">
 		<relationship name="effects">
 			<destination>{5a99130a-9a5b-49bf-88af-1989d8b65767}</destination>
-			<destination>{4fdd8f4d-8d79-4313-b5af-fea928e016bb}</destination>
 		</relationship>
 	</object>
 	<object class="MixerBusPanner" id="{03daf5d8-abe2-44ac-b78e-c421d1ee9a7d}" />
@@ -129,6 +128,5 @@
 	</object>
 	<object class="MixerBusPanner" id="{4104bce1-b1aa-4f97-ad5f-619453f40596}" />
 	<object class="MixerBusFader" id="{5a99130a-9a5b-49bf-88af-1989d8b65767}" />
-	<object class="SpatialiserEffect" id="{4fdd8f4d-8d79-4313-b5af-fea928e016bb}" />
 	<object class="MixerBusFader" id="{58e250fe-1959-47ff-8d91-095b58b7bd9c}" />
 </objects>

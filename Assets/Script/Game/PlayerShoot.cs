@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using FMODUnity;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class PlayerShoot : MonoBehaviour
 {
@@ -73,7 +75,9 @@ public class PlayerShoot : MonoBehaviour
         get
         {
             float baseInterval = _weapon != null ? _weapon.timeBetweenShots : _timeBetweenShots;
-            return 1f / (1f / baseInterval + PlayerStats.FireRateBonus * WeaponData.UpgradeScale(_weapon));
+            float shotsPerSecond = (1f / baseInterval + PlayerStats.FireRateBonus * WeaponData.UpgradeScale(_weapon))
+                                   * PlayerStats.FireRateMultiplier;
+            return 1f / shotsPerSecond;
         }
     }
 
@@ -197,6 +201,16 @@ public class PlayerShoot : MonoBehaviour
         return added;
     }
 
+    /// Perk "Big Mag": tăng đạn tối đa, có thể nạp đầy luôn.
+    public void AddMaxAmmo(int amount, bool refill)
+    {
+        if (amount <= 0) return;
+
+        _maxAmmo += amount;
+        if (refill) _currentAmmo = _maxAmmo;
+        OnAmmoChanged?.Invoke(_currentAmmo, _maxAmmo);
+    }
+
     public void PlayReloadSound()
     {
         if (!reloadEvent.IsNull)
@@ -250,8 +264,10 @@ public class PlayerShoot : MonoBehaviour
     private void FireProjectiles()
     {
         // Pickup multi-shot vẫn cộng thêm viên cho mọi loại súng
-        int count = _weapon != null ? _weapon.pellets + (_bulletCount - 1) : _bulletCount;
+        // + perk Multishot. Nhiều viên mà súng không có độ toả thì toả tối thiểu 6 độ cho khỏi chồng lên nhau.
+        int count = (_weapon != null ? _weapon.pellets + (_bulletCount - 1) : _bulletCount) + PerkCombat.ExtraProjectiles;
         float spread = _weapon != null ? _weapon.spreadAngle : _spreadAngle;
+        if (count > 1 && spread < 6f) spread = 6f;
         float jitter = _weapon != null ? _weapon.jitterAngle : 0f;
         float speed = _weapon != null ? _weapon.bulletSpeed : _bulletSpeed;
         GameObject prefab = (_weapon != null && _weapon.bulletPrefab != null)
@@ -277,7 +293,7 @@ public class PlayerShoot : MonoBehaviour
     private void FireRocket()
     {
         // Pickup multi-shot vẫn cộng thêm quả cho rocket
-        int count = _weapon.pellets + (_bulletCount - 1);
+        int count = _weapon.pellets + (_bulletCount - 1) + PerkCombat.ExtraProjectiles;
         float spread = Mathf.Max(_weapon.spreadAngle, count > 1 ? 8f : 0f);
         float jitter = _weapon.jitterAngle;
         Vector2 muzzle = _gunOffset.position;
@@ -302,8 +318,8 @@ public class PlayerShoot : MonoBehaviour
         Vector2 origin = _gunOffset.position;
         Vector2 dir = transform.up;
         float endDistance = _weapon.beamRange;
-        int pierceLeft = _weapon.pierceCount;
-        float damage = _weapon.damage + PlayerStats.DamageBonus * WeaponData.UpgradeScale(_weapon);
+        int pierceLeft = _weapon.pierceCount + PerkCombat.ExtraPierce;
+        float damage = (_weapon.damage + PlayerStats.DamageBonus * WeaponData.UpgradeScale(_weapon)) * PlayerStats.DamageMultiplier;
 
         RaycastHit2D[] hits = Physics2D.RaycastAll(origin, dir, _weapon.beamRange);
         Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
@@ -333,7 +349,7 @@ public class PlayerShoot : MonoBehaviour
             if (em == null || hp == null) continue;
 
             em.ApplyKnockback(dir, _weapon.knockback);
-            hp.TakeDamage(damage);
+            hp.TakeDamage(PerkCombat.RollCrit(damage));
 
             if (_weapon.hitSparks)
                 WeaponVFX.Burst(hit.point, _weapon.color, 3, 3f, 0.2f, 0.1f, -dir, 90f);
@@ -432,8 +448,9 @@ public class PlayerShoot : MonoBehaviour
     {
         if (inputValue.isPressed)
         {
-            // Click trúng UI (nút Play/Restart/Home...) hoặc đang pause -> không bắn
-            if (Time.timeScale == 0f || IsPointerOverUI()) return;
+            // Click trúng nút / thanh trượt (Pause, Restart, Home...) hoặc đang pause -> không bắn.
+            // Chữ và hình trên HUD (WAVE, ENEMIES, điểm, đạn...) KHÔNG chặn bắn.
+            if (Time.timeScale == 0f || IsPointerOverInteractableUI()) return;
 
             _fireContinuously = true;
             _fireSingle = true;
@@ -445,8 +462,25 @@ public class PlayerShoot : MonoBehaviour
         }
     }
 
-    private static bool IsPointerOverUI()
+    private static readonly List<RaycastResult> UiHits = new List<RaycastResult>();
+
+    /// true nếu con trỏ đang nằm trên một phần tử UI BẤM ĐƯỢC (Button, Slider, Toggle...).
+    /// Không dùng EventSystem.IsPointerOverGameObject vì nó tính cả chữ / hình có bật Raycast Target
+    /// (TextMeshPro bật sẵn), làm click vào chữ "WAVE 1" cũng không bắn được.
+    private static bool IsPointerOverInteractableUI()
     {
-        return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+        EventSystem es = EventSystem.current;
+        if (es == null || Pointer.current == null) return false;
+
+        PointerEventData data = new PointerEventData(es) { position = Pointer.current.position.ReadValue() };
+        UiHits.Clear();
+        es.RaycastAll(data, UiHits);
+
+        foreach (RaycastResult hit in UiHits)
+        {
+            if (hit.gameObject != null && hit.gameObject.GetComponentInParent<Selectable>() != null)
+                return true;
+        }
+        return false;
     }
 }

@@ -8,6 +8,7 @@ using UnityEngine.UI;
 public class UpgradeScreen : MonoBehaviour
 {
     [Header("Dữ liệu nâng cấp")]
+    [Tooltip("Bonus Per Level ở đây phải khớp số tương ứng trong PlayerStats.cs (số game thật sự cộng).")]
     [SerializeField] private List<UpgradeDefinition> _upgrades = new List<UpgradeDefinition>();
 
     [Header("Chuyển scene")]

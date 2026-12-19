@@ -615,6 +615,9 @@ MonoBehaviour:
   _minCoins: 1
   _maxCoins: 2
   _scatterRadius: 0.5
+  _clearRadius: 0.25
+  _searchStep: 0.4
+  _maxSearchRadius: 3
 --- !u!1 &4009073966811962267
 GameObject:
   m_ObjectHideFlags: 0

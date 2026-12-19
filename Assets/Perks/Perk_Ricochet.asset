@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4be0fc86084af334986846d26e716b5d, type: 3}
+  m_Name: Perk_Ricochet
+  m_EditorClassIdentifier: Assembly-CSharp::PerkDefinition
+  id: ricochet
+  displayName: RICOCHET
+  description: 'Bullets bounce to
+
+    {value} nearby enemy'
+  icon: {fileID: -6142374563283994760, guid: ab3fdc8a83c7a2a44a1973d639f7dfb5, type: 3}
+  rarity: 2
+  maxLevel: 1
+  weight: 1
+  effect: 12
+  valuePerLevel: 1

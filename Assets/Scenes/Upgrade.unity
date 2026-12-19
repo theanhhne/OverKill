@@ -895,6 +895,17 @@ MonoBehaviour:
     bonusPerLevel: 1
     valueFormat: 0.0
     unit: m
+  - id: dash_cooldown
+    displayName: DASH
+    description: Dash more often
+    icon: {fileID: -7738724186680192243, guid: b2caa5c90e42e2a4fba14661358ed045, type: 3}
+    maxLevel: 5
+    baseCost: 60
+    costStep: 60
+    baseValue: 1.5
+    bonusPerLevel: -0.15
+    valueFormat: 0.00
+    unit: s
   _sceneController: {fileID: 1979243678}
   _backScene: Main Menu
   _playScene: Game

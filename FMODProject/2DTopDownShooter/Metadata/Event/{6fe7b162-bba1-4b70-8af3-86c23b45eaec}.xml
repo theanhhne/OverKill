@@ -57,6 +57,9 @@
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{216ad7bc-4224-4186-a6a3-a7d8e1bc96b2}">
+		<property name="maxVoices">
+			<value>4</value>
+		</property>
 		<property name="maximumDistance">
 			<value>15</value>
 		</property>

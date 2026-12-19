@@ -26,17 +26,23 @@ public class Bullet : MonoBehaviour, IPoolable
     private Color _defaultColor = Color.white;
     private Rigidbody2D _rb;
     private bool _despawned;   // đã trả về pool: bỏ qua các va chạm còn lại trong cùng bước vật lý
+    private int _bouncesLeft;  // perk Ricochet: số lần còn được nảy sang quái khác
 
     private float BaseDamage => _weapon != null ? _weapon.damage : 10f;
-    private float BarrelDamage => BaseDamage + PlayerStats.DamageBonus * WeaponData.UpgradeScale(_weapon);
+    // (gốc + nâng cấp) x perk %: xem PlayerStats
+    private float Damage => (BaseDamage + PlayerStats.DamageBonus * WeaponData.UpgradeScale(_weapon)) * PlayerStats.DamageMultiplier;
+    private float BarrelDamage => Damage;
     private float Knockback => _weapon != null ? _weapon.knockback : _knockbackStrength;
 
     public void Setup(WeaponData weapon)
     {
         _weapon = weapon;
-        if (weapon == null) return;
 
-        _pierceLeft = weapon.pierceCount;
+        // Perk Piercing / Ricochet áp cho mọi loại súng, kể cả súng lục mặc định.
+        _pierceLeft = (weapon != null ? weapon.pierceCount : 0) + PerkCombat.ExtraPierce;
+        _bouncesLeft = PerkCombat.Ricochets;
+
+        if (weapon == null) return;
 
         if (_spriteRenderer != null) _spriteRenderer.color = weapon.color;
 
@@ -50,6 +56,7 @@ public class Bullet : MonoBehaviour, IPoolable
         // Đưa viên đạn về như mới trước khi PlayerShoot gọi Setup().
         _weapon = null;
         _pierceLeft = 0;
+        _bouncesLeft = 0;
         _trailTimer = 0f;
         _lifeLeft = 0f;
         _alreadyHit.Clear();
@@ -147,7 +154,36 @@ public class Bullet : MonoBehaviour, IPoolable
         Hit(collision, enemyMovement, transform.up);
         SpawnHitEffect();
 
-        if (_pierceLeft-- <= 0) Despawn();
+        if (_pierceLeft-- > 0) return;                 // còn xuyên: bay thẳng tiếp
+        if (_bouncesLeft > 0 && TryRicochet()) return; // perk Ricochet: nảy sang quái gần nhất
+        Despawn();
+    }
+
+    /// Đổi hướng viên đạn sang quái còn sống gần nhất (chưa trúng). Trả false nếu không có quái nào trong tầm.
+    private bool TryRicochet()
+    {
+        Vector2 pos = transform.position;
+        Collider2D target = PerkCombat.FindRicochetTarget(pos, PerkCombat.RicochetRange, _alreadyHit);
+        if (target == null) return false;
+
+        Vector2 dir = ((Vector2)target.transform.position - pos).normalized;
+        if (dir.sqrMagnitude < 0.0001f) return false;
+
+        float speed = _rb != null ? _rb.linearVelocity.magnitude : 0f;
+        if (speed < 1f) speed = _weapon != null ? _weapon.bulletSpeed : 12f;
+
+        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;   // đạn bay theo transform.up
+        transform.rotation = Quaternion.Euler(0f, 0f, angle);
+        if (_rb != null)
+        {
+            _rb.rotation = angle;
+            _rb.linearVelocity = dir * speed;
+        }
+
+        _bouncesLeft--;
+        Color c = _weapon != null ? _weapon.color : new Color(1f, 0.85f, 0.4f);
+        WeaponVFX.Burst(pos, c, 4, 4f, 0.2f, 0.1f, dir, 60f);
+        return true;
     }
 
     private void Explode()
@@ -178,7 +214,7 @@ public class Bullet : MonoBehaviour, IPoolable
 
         HealthController health = target.GetComponent<HealthController>();
         if (health != null)
-            health.TakeDamage(BaseDamage + PlayerStats.DamageBonus * WeaponData.UpgradeScale(_weapon));
+            health.TakeDamage(PerkCombat.RollCrit(Damage));   // perk Critical: có thể x2
 
         if (_weapon != null && _weapon.hitSparks && _weapon.explosionRadius <= 0f)
             WeaponVFX.Burst(transform.position, _weapon.color, 3, 3f, 0.2f, 0.1f, -knockDir, 90f);

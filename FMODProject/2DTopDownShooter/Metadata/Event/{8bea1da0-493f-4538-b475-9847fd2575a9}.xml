@@ -2,7 +2,7 @@
 <objects serializationModel="Studio.02.04.00">
 	<object class="Event" id="{8bea1da0-493f-4538-b475-9847fd2575a9}">
 		<property name="name">
-			<value>universfield-click-button-140881</value>
+			<value>button_click</value>
 		</property>
 		<property name="outputFormat">
 			<value>1</value>
@@ -53,7 +53,7 @@
 			<destination>{ec620f1b-8721-46a6-b434-f4ab0f82f593}</destination>
 		</relationship>
 		<relationship name="output">
-			<destination>{370ad99d-8e20-40e7-9760-59b334193087}</destination>
+			<destination>{0a9e1502-ed12-4ee4-81ce-74f522706177}</destination>
 		</relationship>
 	</object>
 	<object class="EventAutomatableProperties" id="{3eb2f3fb-3963-4059-9325-64c21d91f80b}" />

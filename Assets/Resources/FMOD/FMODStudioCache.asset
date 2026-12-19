@@ -21,7 +21,7 @@ MonoBehaviour:
   Banks:
   - {fileID: -83131345466553967}
   IsStream: 0
-  Is3D: 1
+  Is3D: 0
   IsOneShot: 1
   Parameters: []
   MinDistance: 1
@@ -37,9 +37,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/Player/playerDeath
+  m_Name: event:/Player/PlayerDeath
   m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/Player/playerDeath
+  Path: event:/Player/PlayerDeath
   Guid:
     Data1: -316009310
     Data2: 1241120251
@@ -81,6 +81,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 40
   Length: 250
+--- !u!114 &-8629610907244080234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/UI/coin_pickup
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/UI/coin_pickup
+  Guid:
+    Data1: -84232449
+    Data2: 1178119876
+    Data3: -1579195996
+    Data4: 1919686461
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 580
 --- !u!114 &-7091319149253578306
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -243,33 +270,6 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 45000
---- !u!114 &-5062717395816473060
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/UI/coin-steal
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/UI/coin-steal
-  Guid:
-    Data1: -84232449
-    Data2: 1178119876
-    Data3: -1579195996
-    Data4: 1919686461
-  Banks:
-  - {fileID: -83131345466553967}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 580
 --- !u!114 &-4796499486510675061
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -372,7 +372,7 @@ MonoBehaviour:
   Banks:
   - {fileID: -83131345466553967}
   IsStream: 0
-  Is3D: 1
+  Is3D: 0
   IsOneShot: 1
   Parameters: []
   MinDistance: 1
@@ -523,9 +523,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/Player/playerDamaged
+  m_Name: event:/Player/PlayerDamaged
   m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/Player/playerDamaged
+  Path: event:/Player/PlayerDamaged
   Guid:
     Data1: 1604185529
     Data2: 1184638332
@@ -567,6 +567,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 15
   Length: 1399
+--- !u!114 &-455349391055128080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Player/gun_pistol
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Player/gun_pistol
+  Guid:
+    Data1: 1517161060
+    Data2: 1293232160
+    Data3: 181309077
+    Data4: -1348076579
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 1175
 --- !u!114 &-305717812292865885
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -609,10 +636,10 @@ MonoBehaviour:
   Path: FMODProject/2DTopDownShooter/Build/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639328071912555298
+  lastModified: 639332068206588989
   FileSizes:
   - Name: Desktop
-    Value: 2688800
+    Value: 2688352
   Exists: 1
 --- !u!114 &11400000
 MonoBehaviour:
@@ -630,15 +657,12 @@ MonoBehaviour:
   - {fileID: 6364501511238190349}
   - {fileID: -83131345466553967}
   EditorEvents:
-  - {fileID: 3142829684511140271}
   - {fileID: -4315718722751031612}
-  - {fileID: 3159442888407569773}
   - {fileID: -8818387455651977712}
   - {fileID: -5803271580667934648}
   - {fileID: -1334518563839925171}
   - {fileID: 1129426841363931724}
   - {fileID: -5072008052903746281}
-  - {fileID: 25935510324632988}
   - {fileID: -3927408300459987344}
   - {fileID: -8759694485781065104}
   - {fileID: -769609122312759054}
@@ -647,7 +671,6 @@ MonoBehaviour:
   - {fileID: 1928461758835938851}
   - {fileID: -7091319149253578306}
   - {fileID: -4006752534042858035}
-  - {fileID: -5062717395816473060}
   - {fileID: -9121097759323173654}
   - {fileID: -2076788615650900425}
   - {fileID: -1792743585990792432}
@@ -660,101 +683,78 @@ MonoBehaviour:
   - {fileID: 5661216739901908240}
   - {fileID: -305717812292865885}
   - {fileID: -4796499486510675061}
+  - {fileID: 6943385546235446772}
+  - {fileID: -455349391055128080}
+  - {fileID: 2568190664346115768}
+  - {fileID: -8629610907244080234}
   EditorParameters: []
   MasterBanks:
   - {fileID: -83131345466553967}
   StringsBanks:
   - {fileID: 6364501511238190349}
   cacheVersion: 132096
-  cacheTime: 639328071912576081
+  cacheTime: 639332068206609119
   SerializableEventsDict:
-  - key: event:/Player/reload-gun-sound_CpHCnmK
-    index: 0
   - key: event:/Enemy/ZombieDamaged
+    index: 0
+  - key: event:/Player/PlayerDeath
     index: 1
-  - key: event:/Player/pistol-sound-effect_zejYI9w
-    index: 2
-  - key: event:/Player/playerDeath
-    index: 3
   - key: event:/Enemy/ZombieSound
-    index: 4
-  - key: event:/Player/playerDamaged
-    index: 5
+    index: 2
+  - key: event:/Player/PlayerDamaged
+    index: 3
   - key: event:/Music/background
-    index: 6
+    index: 4
   - key: event:/Music/menubackground
-    index: 7
-  - key: event:/UI/universfield-click-button-140881
-    index: 8
+    index: 5
   - key: event:/Enemy/Charger/charger_windup
-    index: 9
+    index: 6
   - key: event:/Enemy/Shooter/shooter_lock
-    index: 10
+    index: 7
   - key: event:/Enemy/Shooter/shooter_aim
-    index: 11
+    index: 8
   - key: event:/Enemy/Exploder/exploder_explosion
-    index: 12
+    index: 9
   - key: event:/Enemy/Exploder/exploder_fuse
-    index: 13
+    index: 10
   - key: event:/Enemy/Shooter/shooter_fire
-    index: 14
+    index: 11
   - key: event:/Enemy/Charger/charger_lunge
-    index: 15
+    index: 12
   - key: event:/UI/gameover
-    index: 16
-  - key: event:/UI/coin-steal
-    index: 17
+    index: 13
   - key: event:/UI/NewBest
-    index: 18
+    index: 14
   - key: event:/Weapons/weapon_rocket
-    index: 19
+    index: 15
   - key: event:/Weapons/weapon_rocket_explosion
-    index: 20
+    index: 16
   - key: event:/Weapons/weapon_flamethrower
-    index: 21
+    index: 17
   - key: event:/Weapons/weapon_shotgun
-    index: 22
+    index: 18
   - key: event:/Weapons/weapon_smg
-    index: 23
+    index: 19
   - key: event:/Weapons/weapon_toxic
-    index: 24
+    index: 20
   - key: event:/Weapons/weapon_railgun
-    index: 25
+    index: 21
   - key: event:/Weapons/weapon_laser
-    index: 26
+    index: 22
   - key: event:/Airdrop/airdrop_land
-    index: 27
+    index: 23
   - key: event:/Airdrop/airdrop_plane
-    index: 28
+    index: 24
   - key: event:/Airdrop/airdrop_notice
+    index: 25
+  - key: event:/Player/reload
+    index: 26
+  - key: event:/Player/gun_pistol
+    index: 27
+  - key: event:/UI/button_click
+    index: 28
+  - key: event:/UI/coin_pickup
     index: 29
---- !u!114 &25935510324632988
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/UI/universfield-click-button-140881
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/UI/universfield-click-button-140881
-  Guid:
-    Data1: -1947591264
-    Data2: 1161316671
-    Data3: 1201173940
-    Data4: -1451940355
-  Banks:
-  - {fileID: -83131345466553967}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 100
 --- !u!114 &874676057031833159
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -836,7 +836,7 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 15
   Length: 400
---- !u!114 &3142829684511140271
+--- !u!114 &2568190664346115768
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -846,14 +846,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/Player/reload-gun-sound_CpHCnmK
+  m_Name: event:/UI/button_click
   m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/Player/reload-gun-sound_CpHCnmK
+  Path: event:/UI/button_click
   Guid:
-    Data1: -1645483750
-    Data2: 1109367548
-    Data3: -1035232067
-    Data4: 55120438
+    Data1: -1947591264
+    Data2: 1161316671
+    Data3: 1201173940
+    Data4: -1451940355
   Banks:
   - {fileID: -83131345466553967}
   IsStream: 0
@@ -862,34 +862,7 @@ MonoBehaviour:
   Parameters: []
   MinDistance: 1
   MaxDistance: 20
-  Length: 1280
---- !u!114 &3159442888407569773
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
-  m_Name: event:/Player/pistol-sound-effect_zejYI9w
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
-  Path: event:/Player/pistol-sound-effect_zejYI9w
-  Guid:
-    Data1: 1517161060
-    Data2: 1293232160
-    Data3: 181309077
-    Data4: -1348076579
-  Banks:
-  - {fileID: -83131345466553967}
-  IsStream: 0
-  Is3D: 0
-  IsOneShot: 1
-  Parameters: []
-  MinDistance: 1
-  MaxDistance: 20
-  Length: 1175
+  Length: 100
 --- !u!114 &4439058490727831879
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -959,8 +932,35 @@ MonoBehaviour:
   Path: FMODProject/2DTopDownShooter/Build/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639328071912576081
+  lastModified: 639332068206609119
   FileSizes:
   - Name: Desktop
-    Value: 2306
+    Value: 2274
   Exists: 1
+--- !u!114 &6943385546235446772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Player/reload
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Player/reload
+  Guid:
+    Data1: -1645483750
+    Data2: 1109367548
+    Data3: -1035232067
+    Data4: 55120438
+  Banks:
+  - {fileID: -83131345466553967}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 1280
